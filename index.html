@@ -1,1614 +1,1603 @@
 <!DOCTYPE html>
 <html lang="en">
 <head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>PLI Calculator | Circular WR-11-2026-07</title>
-    <!-- Tailwind CSS -->
-    <script src="https://cdn.tailwindcss.com"></script>
-    <!-- Lucide Icons -->
-    <script src="https://unpkg.com/lucide@latest"></script>
-    <script>
-        tailwind.config = {
-            theme: {
-                extend: {
-                    colors: {
-                        fci: {
-                            navy: '#0b2545',
-                            dark: '#13315c',
-                            blue: '#134074',
-                            accent: '#e0a96d',
-                            accentHover: '#c99355',
-                            light: '#eef4f8',
-                            gold: '#d4af37'
-                        }
-                    }
-                }
-            }
-        }
-    </script>
-    <style>
-        @import url('https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500;600;700;800&display=swap');
-        body {
-            font-family: 'Inter', sans-serif;
-        }
-        @media print {
-            .no-print {
-                display: none !important;
-            }
-            .print-only {
-                display: block !important;
-            }
-            body {
-                background: white !important;
-                color: black !important;
-                font-size: 11pt;
-            }
-            .print-card {
-                border: 1px solid #ccc !important;
-                box-shadow: none !important;
-                page-break-inside: avoid;
-            }
-        }
-        .print-only {
-            display: none;
-        }
-    </style>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Dumping Detail KMS 2026-27 — 3-Stage Workflow</title>
+  <!-- Tailwind CSS -->
+  <script src="https://cdn.tailwindcss.com"></script>
+  <!-- SheetJS for Excel/CSV Export -->
+  <script src="https://cdn.sheetjs.com/xlsx-0.20.2/package/dist/xlsx.full.min.js"></script>
+  <!-- Lucide Icons -->
+  <script src="https://unpkg.com/lucide@latest"></script>
+  <style>
+    body { font-family: 'Inter', system-ui, -apple-system, sans-serif; background-color: #f8fafc; }
+    .tab-active { border-bottom: 3px solid #1d4ed8; color: #1d4ed8; font-weight: 700; }
+    .badge-stage1 { background-color: #e0f2fe; color: #075985; border: 1px solid #38bdf8; }
+    .badge-stage2 { background-color: #fef3c7; color: #92400e; border: 1px solid #f59e0b; }
+    .badge-accepted { background-color: #dcfce7; color: #166534; border: 1px solid #22c55e; }
+    .badge-rejected { background-color: #fee2e2; color: #991b1b; border: 1px solid #ef4444; }
+  </style>
 </head>
-<body class="bg-slate-100 text-slate-800 antialiased min-h-screen flex flex-col">
+<body class="text-slate-800">
 
-    <!-- Top Header -->
-    <header class="bg-gradient-to-r from-fci-navy via-fci-dark to-fci-blue text-white shadow-lg sticky top-0 z-30">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 py-3.5 flex flex-wrap justify-between items-center gap-3">
-            <div class="flex items-center space-x-3">
-                <div class="w-10 h-10 rounded-xl bg-white/10 border border-white/20 flex items-center justify-center p-1.5 shadow-sm text-amber-300">
-                    <i data-lucide="calculator" class="w-6 h-6"></i>
-                </div>
-                <div>
-                    <h1 class="text-lg sm:text-xl font-bold tracking-tight text-white flex items-center gap-2">
-                        PLI Advisory & Computation Engine
-                        <span class="text-xs bg-amber-400/20 text-amber-300 border border-amber-400/40 px-2 py-0.5 rounded font-normal">Circular Implementation</span>
-                    </h1>
-                    <p class="text-xs sm:text-sm text-slate-300">
-                        Incentive Calculator &bull; Ref: Circular No. WR-11-2026-07 (04-11-2026)
-                    </p>
-                </div>
-            </div>
-            <div class="flex items-center gap-2 no-print">
-                <button onclick="openUndertakingModal()" class="text-xs sm:text-sm bg-white/10 hover:bg-white/20 text-white px-3 py-1.5 rounded-lg border border-white/20 flex items-center gap-1.5 transition">
-                    <i data-lucide="file-text" class="w-4 h-4 text-amber-300"></i>
-                    <span>Annexure-I</span>
-                </button>
-                <button onclick="printCombinedSlip()" class="text-xs sm:text-sm bg-emerald-600 hover:bg-emerald-700 text-white font-semibold px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 transition">
-                    <i data-lucide="file-spreadsheet" class="w-4 h-4 text-amber-300"></i>
-                    <span>Combined Slip (24-25 + 25-26)</span>
-                </button>
-                <button onclick="window.print()" class="text-xs sm:text-sm bg-amber-500 hover:bg-amber-600 text-slate-950 font-semibold px-3 py-1.5 rounded-lg shadow flex items-center gap-1.5 transition">
-                    <i data-lucide="printer" class="w-4 h-4"></i>
-                    <span>Print Slip</span>
-                </button>
-            </div>
+  <!-- Top Header -->
+  <header class="bg-blue-950 text-white shadow-md sticky top-0 z-30">
+    <div class="max-w-7xl mx-auto px-4 py-3 flex flex-wrap items-center justify-between gap-3">
+      <div class="flex items-center gap-3">
+        <div class="bg-blue-800 p-2 rounded-lg">
+          <i data-lucide="warehouse" class="w-6 h-6 text-amber-300"></i>
         </div>
-    </header>
-
-    <!-- Main Container -->
-    <main class="max-w-7xl mx-auto px-4 sm:px-6 py-6 flex-1 w-full">
-        
-        <!-- Tab Navigation (FY 2024-25 Final vs FY 2025-26 Advance vs Combined) -->
-        <div class="flex flex-col sm:flex-row justify-between items-start sm:items-center gap-4 mb-6 no-print">
-            <div class="bg-slate-200 p-1 rounded-xl flex flex-wrap w-full sm:w-auto shadow-inner">
-                <button id="tab-btn-2024" onclick="switchTab('2024-25')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-all duration-200 bg-white text-fci-navy shadow-sm">
-                    <i data-lucide="calculator" class="w-4 h-4 text-fci-blue"></i>
-                    <span>Final PLI (2024-25)</span>
-                    <span class="ml-1 text-[10px] bg-emerald-100 text-emerald-800 px-1.5 py-0.2 rounded font-bold">Balance</span>
-                </button>
-                <button id="tab-btn-2025" onclick="switchTab('2025-26')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-all duration-200 text-slate-600 hover:text-slate-900">
-                    <i data-lucide="banknote" class="w-4 h-4"></i>
-                    <span>Advance (2025-26)</span>
-                    <span class="ml-1 text-[10px] bg-blue-100 text-blue-800 px-1.5 py-0.2 rounded font-bold">2/3rd</span>
-                </button>
-                <button id="tab-btn-combined" onclick="switchTab('combined')" class="flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-all duration-200 text-slate-600 hover:text-slate-900">
-                    <i data-lucide="layers" class="w-4 h-4 text-emerald-600"></i>
-                    <span>संयुक्त रिपोर्ट (Combined Statement)</span>
-                    <span class="ml-1 text-[10px] bg-amber-100 text-amber-800 px-1.5 py-0.2 rounded font-bold">Balance + Advance</span>
-                </button>
-            </div>
-
-            <!-- Reference Badge -->
-            <div class="text-xs text-slate-600 bg-white border border-slate-200 rounded-lg px-3 py-2 flex items-center gap-2 shadow-sm">
-                <i data-lucide="info" class="w-4 h-4 text-blue-500 shrink-0"></i>
-                <span>Ref: <strong class="text-slate-800">Circular WR-11-2026-07</strong> (HQ-WRC/9/2022-PIR)</span>
-            </div>
+        <div>
+          <h1 class="text-lg font-bold tracking-tight">Dumping Detail KMS 2026-27</h1>
+          <p class="text-xs text-blue-200">Stage 1: Challan &rarr; Stage 2: Physical Dumping &rarr; Stage 3: Final Weight &amp; QC Analysis</p>
         </div>
+      </div>
 
-        <!-- Ineligibility Banner for Port Labourers -->
-        <div id="port-warning-banner" class="hidden mb-6 bg-red-50 border-l-4 border-red-500 p-4 rounded-r-lg shadow-sm">
-            <div class="flex items-start">
-                <i data-lucide="alert-octagon" class="w-5 h-5 text-red-600 mt-0.5 mr-3 shrink-0"></i>
-                <div class="text-sm text-red-800">
-                    <p class="font-bold">Important Circular Provision:</p>
-                    <p>As per Para 1 of Circular No. WR-11-2026-07, <strong>Departmental labourers of Chennai and Vizag ports are not eligible for PLI</strong>.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- General Disqualification Alert for 2025-26 Advance -->
-        <div id="advance-disqualify-banner" class="hidden mb-6 bg-amber-50 border-l-4 border-amber-500 p-4 rounded-r-lg shadow-sm">
-            <div class="flex items-start">
-                <i data-lucide="alert-triangle" class="w-5 h-5 text-amber-600 mt-0.5 mr-3 shrink-0"></i>
-                <div class="text-sm text-amber-900">
-                    <p class="font-bold">Not Eligible for 2025-26 Advance:</p>
-                    <p id="advance-disqualify-msg">Personnel who retired, resigned, or died during 2025-26, apprentices/trainees/MTs, or personnel on deputation/lien are not admissible for PLI advance.</p>
-                </div>
-            </div>
-        </div>
-
-        <!-- Main Grid Layout -->
-        <div class="grid grid-cols-1 lg:grid-cols-12 gap-6 items-start">
-
-            <!-- LEFT COLUMN: INPUT PARAMETERS (5 cols) -->
-            <div class="lg:col-span-5 bg-white rounded-2xl shadow-sm border border-slate-200 overflow-hidden no-print">
-                <div class="bg-gradient-to-r from-slate-50 to-slate-100 border-b border-slate-200 px-6 py-4 flex items-center justify-between">
-                    <div class="flex items-center gap-2">
-                        <i data-lucide="sliders" class="w-5 h-5 text-fci-blue"></i>
-                        <h2 class="font-bold text-slate-800">Input Parameters</h2>
-                    </div>
-                    <button onclick="resetDefaults()" title="Reset to Sample Values" class="text-xs text-slate-500 hover:text-fci-navy flex items-center gap-1 font-medium">
-                        <i data-lucide="rotate-ccw" class="w-3.5 h-3.5"></i> Reset
-                    </button>
-                </div>
-
-                <div class="p-6 space-y-5">
-                    <!-- Employee Category Selection -->
-                    <div>
-                        <label class="block text-xs font-semibold text-slate-700 uppercase tracking-wider mb-1.5">
-                            Employee Category <span class="text-red-500">*</span>
-                        </label>
-                        <select id="emp-category" onchange="handleCategoryChange()" class="w-full bg-slate-50 border border-slate-300 rounded-lg px-3.5 py-2.5 text-sm text-slate-800 focus:bg-white focus:ring-2 focus:ring-fci-blue focus:border-fci-blue outline-none transition font-medium">
-                            <option value="cat1_4">Category I & II Executives / Cat-III & IV Staff</option>
-                            <option value="dept_labour">Departmental Labourers</option>
-                            <option value="dps_labour">Direct Payment System (DPS) Labourers</option>
-                        </select>
-                        <p id="cat-desc" class="text-[11px] text-slate-500 mt-1">
-                            Eligibility: 2% of revised Basic Pay. Max Cap: ₹37,800.
-                        </p>
-                    </div>
-
-                    <!-- Port Location Check (For Departmental / DPS) -->
-                    <div id="port-check-group" class="hidden p-3 bg-slate-50 rounded-lg border border-slate-200">
-                        <label class="flex items-start gap-2.5 cursor-pointer">
-                            <input type="checkbox" id="is-port-worker" onchange="calculatePLI()" class="mt-0.5 rounded text-fci-blue focus:ring-fci-blue w-4 h-4">
-                            <span class="text-xs text-slate-700">
-                                Working at <strong>Chennai or Visakhapatnam (Vizag) Port</strong>
-                                <span class="block text-[11px] text-red-600 font-medium">Departmental port labourers are explicitly exempt/ineligible</span>
-                            </span>
-                        </label>
-                    </div>
-
-                    <!-- Category I-IV Specific Inputs -->
-                    <div id="cat1_4-inputs" class="space-y-4">
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                                    Current As-on-Date Basic Pay (₹) <span class="text-red-500">*</span>
-                                </label>
-                                <span class="text-[11px] text-slate-500">As in current month (Nov 2026)</span>
-                            </div>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">₹</span>
-                                <input type="number" id="basic-pay" value="65000" min="0" step="100" oninput="calculatePLI()" class="w-full pl-8 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue focus:border-fci-blue outline-none font-semibold text-slate-800">
-                            </div>
-                            <div class="flex items-center justify-between text-[11px] text-slate-500 mt-1">
-                                <span>FY 24-25 Exact Basic: <strong id="annual-basic-display" class="text-slate-800 font-bold">₹0</strong></span>
-                                <button type="button" onclick="toggleMonthWiseModal()" class="text-fci-blue hover:underline font-semibold flex items-center gap-1">
-                                    <i data-lucide="calendar" class="w-3.5 h-3.5"></i> 12 माह विवरण (Month-by-Month)
-                                </button>
-                            </div>
-                        </div>
-
-                        <!-- Increment & Promotion Configuration Panel -->
-                        <div class="bg-blue-50/70 border border-blue-200/80 rounded-xl p-3.5 space-y-3">
-                            <div class="flex items-center justify-between">
-                                <span class="text-xs font-bold text-fci-navy flex items-center gap-1.5">
-                                    <i data-lucide="trending-up" class="w-4 h-4 text-fci-blue"></i>
-                                    फाइनेंशियल ईयर (April–March) बैक-कैलकुलेशन
-                                </span>
-                                <span class="text-[10px] bg-blue-200 text-blue-900 font-bold px-1.5 py-0.5 rounded">3% Annual</span>
-                            </div>
-
-                            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
-                                <div>
-                                    <label class="text-[11px] font-medium text-slate-600 block mb-1">
-                                        वार्षिक इंक्रीमेंट चक्र (Annual Increment)
-                                    </label>
-                                    <select id="increment-cycle" onchange="calculatePLI()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-fci-blue outline-none">
-                                        <option value="july" selected>1st July (3 mo Apr-Jun + 9 mo Jul-Mar)</option>
-                                        <option value="january">1st January (9 mo Apr-Dec + 3 mo Jan-Mar)</option>
-                                        <option value="none">कोई इंक्रीमेंट नहीं (No Increment / Stagnated)</option>
-                                    </select>
-                                </div>
-                                <div>
-                                    <label class="text-[11px] font-medium text-slate-600 block mb-1">
-                                        दर्ज बेसिक का संदर्भ माह (Reference Period)
-                                    </label>
-                                    <select id="input-basic-reference" onchange="calculatePLI()" class="w-full bg-white border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs text-slate-800 font-medium focus:ring-1 focus:ring-fci-blue outline-none">
-                                        <option value="current_2026" selected>वर्तमान बेसिक (Nov 2026 / FY 2026-27)</option>
-                                        <option value="fy_2025_mid">FY 2025-26 के दौरान (Oct 2025)</option>
-                                        <option value="fy_2024_end">FY 2024-25 के अंत में (31.03.2025)</option>
-                                    </select>
-                                </div>
-                            </div>
-
-                            <!-- Promotion / Extra Increment Checkbox -->
-                            <div class="pt-2 border-t border-blue-200/60">
-                                <label class="flex items-center gap-2 cursor-pointer">
-                                    <input type="checkbox" id="has-promotion" onchange="togglePromotionInputs()" class="rounded text-fci-blue focus:ring-fci-blue w-4 h-4">
-                                    <span class="text-xs font-semibold text-slate-700">
-                                        प्रमोशन या अतिरिक्त इंक्रीमेंट (Promotion +3%)
-                                    </span>
-                                </label>
-
-                                <div id="promotion-details-panel" class="hidden mt-2 grid grid-cols-2 gap-2 bg-white/80 p-2.5 rounded-lg border border-blue-200">
-                                    <div>
-                                        <label class="text-[11px] text-slate-600 font-medium block">प्रमोशन का माह (Effective Month)</label>
-                                        <select id="promo-month-year" onchange="calculatePLI()" class="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 text-xs">
-                                            <option value="2024-04">April 2024</option>
-                                            <option value="2024-07">July 2024</option>
-                                            <option value="2024-10" selected>October 2024</option>
-                                            <option value="2025-01">January 2025</option>
-                                            <option value="2025-04">April 2025</option>
-                                            <option value="2025-07">July 2025</option>
-                                            <option value="2025-10">October 2025</option>
-                                            <option value="2026-01">January 2026</option>
-                                        </select>
-                                    </div>
-                                    <div>
-                                        <label class="text-[11px] text-slate-600 font-medium block">अतिरिक्त इंक्रीमेंट दर (%)</label>
-                                        <input type="number" id="promo-rate" value="3" min="1" max="6" step="1" oninput="calculatePLI()" class="w-full bg-slate-50 border border-slate-300 rounded px-2 py-1 text-xs font-semibold">
-                                    </div>
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Departmental Labour Specific Inputs -->
-                    <div id="dept-inputs" class="hidden space-y-4">
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                                    Monthly Basic Pay + IDA (₹) <span class="text-red-500">*</span>
-                                </label>
-                                <span class="text-[11px] text-slate-500">Wage ceiling: ₹21,000</span>
-                            </div>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">₹</span>
-                                <input type="number" id="dept-basic-ida" value="28500" min="0" step="100" oninput="calculatePLI()" class="w-full pl-8 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue focus:border-fci-blue outline-none font-semibold text-slate-800">
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-1">
-                                Rule: 15% of min(Basic + IDA, ₹21,000). Active base for calculation: <strong id="dept-effective-base" class="text-fci-navy">₹21,000</strong>
-                            </p>
-                        </div>
-                    </div>
-
-                    <!-- DPS Labour Specific Inputs -->
-                    <div id="dps-inputs" class="hidden space-y-4">
-                        <div>
-                            <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider block mb-1">
-                                Monthly Piece-Rate Earnings (₹)
-                            </label>
-                            <div class="relative">
-                                <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">₹</span>
-                                <input type="number" id="dps-piecerate" value="18000" min="0" step="100" oninput="calculatePLI()" class="w-full pl-8 pr-3.5 py-2 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue focus:border-fci-blue outline-none font-semibold text-slate-800">
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-1">Actual piece-rate output forms part of wages.</p>
-                        </div>
-
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                                    Interim Relief (IR)
-                                </label>
-                                <span class="text-[11px] text-slate-500">₹50/day (NIT/HC Mumbai)</span>
-                            </div>
-                            <div class="grid grid-cols-2 gap-2">
-                                <div>
-                                    <span class="text-[11px] text-slate-500">Working Days / mo</span>
-                                    <input type="number" id="dps-ir-days" value="26" min="0" max="31" oninput="calculatePLI()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue outline-none font-medium">
-                                </div>
-                                <div>
-                                    <span class="text-[11px] text-slate-500">Monthly IR Amount</span>
-                                    <input type="text" id="dps-ir-amount" value="₹1,300" readonly class="w-full px-3 py-1.5 text-sm bg-slate-100 border border-slate-200 rounded-lg text-slate-600 font-semibold cursor-not-allowed">
-                                </div>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-1">Total monthly wage base: <span id="dps-total-wage-display" class="font-bold text-slate-700">₹19,300</span> (Capped at ₹21,000)</p>
-                        </div>
-                    </div>
-
-                    <!-- Service & Pro-rata Period Adjustment -->
-                    <div class="pt-2 border-t border-slate-200 space-y-4">
-                        <div>
-                            <div class="flex justify-between items-center mb-1">
-                                <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                                    Completed Calendar Months of Service
-                                </label>
-                                <span id="months-badge" class="text-xs font-bold bg-blue-100 text-blue-800 px-2 py-0.5 rounded">12 Months</span>
-                            </div>
-                            <input type="range" id="service-months" min="1" max="12" value="12" oninput="updateMonthsSlider(this.value)" class="w-full accent-fci-navy cursor-pointer">
-                            <div class="flex justify-between text-[10px] text-slate-400 font-medium px-0.5">
-                                <span>1 mo</span>
-                                <span>3 mo</span>
-                                <span>6 mo</span>
-                                <span>9 mo</span>
-                                <span>12 mo (Full Year)</span>
-                            </div>
-                            <p class="text-[11px] text-slate-500 mt-1">Para (a): Proportionately paid for completed months.</p>
-                        </div>
-                    </div>
-
-                    <!-- Leave Deductions Section (FY 2024-25 Specific) -->
-                    <div id="leave-adjustment-group" class="pt-2 border-t border-slate-200 space-y-3">
-                        <div class="flex justify-between items-center">
-                            <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                                Leave Deductions (FY 2024-25)
-                            </label>
-                            <span class="text-[11px] text-amber-700 font-medium">Excluding Casual Leave</span>
-                        </div>
-
-                        <div class="grid grid-cols-2 gap-3">
-                            <div>
-                                <label class="text-[11px] text-slate-600 font-medium block mb-1">
-                                    Non-CL Leaves (Days)
-                                </label>
-                                <input type="number" id="leaves-taken" value="0" min="0" max="365" oninput="calculatePLI()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue outline-none font-medium">
-                                <span class="text-[10px] text-slate-400">Deduct days > 60</span>
-                            </div>
-                            <div>
-                                <label class="text-[11px] text-slate-600 font-medium block mb-1">
-                                    Leave Without Pay (LWP)
-                                </label>
-                                <input type="number" id="lwp-days" value="0" min="0" max="365" oninput="calculatePLI()" class="w-full px-3 py-1.5 text-sm bg-slate-50 border border-slate-300 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue outline-none font-medium">
-                                <span class="text-[10px] text-slate-400">Days (Zero PLI)</span>
-                            </div>
-                        </div>
-                        <p class="text-[11px] text-slate-500">
-                            Para (b): Pro-rata deduction for leave availed beyond 60 days. No PLI for LWP.
-                        </p>
-                    </div>
-
-                    <!-- Advance Already Received Adjustment (FY 2024-25 Specific) -->
-                    <div id="advance-received-group" class="pt-2 border-t border-slate-200 space-y-2">
-                        <div class="flex justify-between items-center">
-                            <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider">
-                                Advance Released in Oct 2025 (2/3rd)
-                            </label>
-                            <label class="flex items-center gap-1.5 cursor-pointer text-[11px] text-slate-600 select-none">
-                                <input type="checkbox" id="override-advance-toggle" onchange="toggleAdvanceOverride()" class="rounded text-fci-blue focus:ring-fci-blue w-3.5 h-3.5">
-                                <span>Manual Override</span>
-                            </label>
-                        </div>
-                        <div class="relative">
-                            <span class="absolute left-3.5 top-2.5 text-slate-400 font-bold text-sm">₹</span>
-                            <input type="number" id="advance-paid" readonly min="0" step="100" oninput="calculatePLI()" class="w-full pl-8 pr-3.5 py-2 text-sm bg-slate-100 border border-slate-200 rounded-lg focus:bg-white focus:ring-2 focus:ring-fci-blue outline-none font-semibold text-slate-700 cursor-not-allowed transition">
-                        </div>
-                        <p class="text-[11px] text-slate-500 flex items-center justify-between">
-                            <span id="advance-calc-note">Auto-assumed 2/3rd of eligible PLI as per Circular WR-11-2025-04</span>
-                            <span id="advance-pct-badge" class="font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200">2/3rd Auto</span>
-                        </p>
-                    </div>
-
-                    <!-- FY 2025-26 Eligibility Toggles (FY 2025-26 Specific) -->
-                    <div id="eligibility-2025-group" class="hidden pt-2 border-t border-slate-200 space-y-3">
-                        <label class="text-xs font-semibold text-slate-700 uppercase tracking-wider block">
-                            2025-26 Eligibility Checks
-                        </label>
-
-                        <label class="flex items-start gap-2.5 cursor-pointer">
-                            <input type="checkbox" id="on-rolls-apr25" checked onchange="calculatePLI()" class="mt-0.5 rounded text-fci-blue focus:ring-fci-blue w-4 h-4">
-                            <span class="text-xs text-slate-700">
-                                On rolls of the Organization on <strong>01.04.2025</strong> and still in active service
-                            </span>
-                        </label>
-
-                        <label class="flex items-start gap-2.5 cursor-pointer">
-                            <input type="checkbox" id="retired-died-flag" onchange="calculatePLI()" class="mt-0.5 rounded text-red-500 focus:ring-red-500 w-4 h-4">
-                            <span class="text-xs text-slate-700">
-                                Retired, resigned, or expired during FY 2025-26
-                                <span class="block text-[11px] text-red-600">(Para 2.a: Ineligible for 2025-26 advance)</span>
-                            </span>
-                        </label>
-
-                        <label class="flex items-start gap-2.5 cursor-pointer">
-                            <input type="checkbox" id="deputation-trainee-flag" onchange="calculatePLI()" class="mt-0.5 rounded text-red-500 focus:ring-red-500 w-4 h-4">
-                            <span class="text-xs text-slate-700">
-                                Apprentice / Trainee / Management Trainee / Personnel on Deputation / Lien
-                                <span class="block text-[11px] text-red-600">(Not admissible for PLI)</span>
-                            </span>
-                        </label>
-                    </div>
-
-                </div>
-            </div>
-
-            <!-- RIGHT COLUMN: DETAILED CALCULATION BREAKDOWN & SLIP (7 cols) -->
-            <div class="lg:col-span-7 space-y-5">
-
-                <!-- MAIN RESULT CARD -->
-                <div class="bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden print-card">
-                    
-                    <!-- Result Card Header -->
-                    <div class="bg-gradient-to-r from-fci-navy to-fci-blue text-white p-6">
-                        <div class="flex flex-wrap justify-between items-center gap-2">
-                            <div>
-                                <span id="summary-pill" class="text-xs font-semibold px-2.5 py-1 rounded bg-amber-400 text-slate-900 uppercase tracking-wide">
-                                    Final PLI FY 2024-25
-                                </span>
-                                <h3 id="result-title" class="text-2xl font-bold mt-2 text-white">
-                                    Net Payable Amount
-                                </h3>
-                                <p id="result-subtitle" class="text-xs text-slate-300 mt-0.5">
-                                    After pro-rata service, leave deduction, cap of ₹37,800 and advance adjustment
-                                </p>
-                            </div>
-                            <div class="text-right">
-                                <div id="net-amount-display" class="text-3xl sm:text-4xl font-extrabold text-amber-300 tracking-tight">
-                                    ₹5,200
-                                </div>
-                                <div id="status-badge" class="mt-1 inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-medium">
-                                    <i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Release to Employee
-                                </div>
-                            </div>
-                        </div>
-                    </div>
-
-                    <!-- Step-by-Step Calculation Itemization Table -->
-                    <div class="p-6 divide-y divide-slate-100 space-y-4">
-                        <!-- Step 1: Gross Eligibility -->
-                        <div class="pt-2 flex justify-between items-start">
-                            <div>
-                                <span class="text-xs font-semibold text-slate-700 block">1. Gross Eligibility Formula</span>
-                                <p id="formula-detail-text" class="text-[11px] text-slate-500">2% of Revised Basic Pay</p>
-                            </div>
-                            <div class="text-right">
-                                <span id="gross-eligibility-display" class="font-bold text-slate-800 text-sm">₹15,600</span>
-                            </div>
-                        </div>
-
-                        <!-- Step 2: Pro-rata Service Adjustment -->
-                        <div class="pt-3 flex justify-between items-start">
-                            <div>
-                                <span class="text-xs font-semibold text-slate-700 block">2. Pro-rata Service Factor</span>
-                                <p id="prorata-detail-text" class="text-[11px] text-slate-500">12 out of 12 completed months (100%)</p>
-                            </div>
-                            <div class="text-right">
-                                <span id="prorata-eligibility-display" class="font-bold text-slate-800 text-sm">₹15,600</span>
-                            </div>
-                        </div>
-
-                        <!-- Step 3: Leave Deductions -->
-                        <div id="leave-breakdown-row" class="pt-3 flex justify-between items-start">
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-semibold text-slate-700 block">3. Leave Deductions</span>
-                                    <span id="leave-days-tag" class="text-[10px] bg-amber-100 text-amber-800 font-bold px-1.5 py-0.2 rounded">0 days</span>
-                                </div>
-                                <p id="leave-deduction-text" class="text-[11px] text-slate-500">Deduction for leaves > 60 days (excl CL) + LWP</p>
-                            </div>
-                            <div class="text-right">
-                                <span id="leave-deduction-amount" class="font-bold text-red-600 text-sm">- ₹0</span>
-                            </div>
-                        </div>
-
-                        <!-- Step 4: Circular Ceiling Limit -->
-                        <div class="pt-3 flex justify-between items-start">
-                            <div>
-                                <div class="flex items-center gap-1.5">
-                                    <span class="text-xs font-semibold text-slate-700 block">4. Ceiling Capped Eligibility</span>
-                                    <span id="cap-badge" class="text-[10px] bg-slate-100 text-slate-700 border border-slate-300 font-semibold px-1.5 py-0.2 rounded">Max Cap: ₹37,800</span>
-                                </div>
-                                <p class="text-[11px] text-slate-500">Subject to maximum ceiling under the Circular</p>
-                            </div>
-                            <div class="text-right">
-                                <span id="capped-eligibility-display" class="font-bold text-fci-navy text-sm">₹15,600</span>
-                            </div>
-                        </div>
-
-                        <!-- Step 5: Advance Adjustment (FY 2024-25 only) -->
-                        <div id="advance-breakdown-row" class="pt-3 flex justify-between items-start">
-                            <div>
-                                <span class="text-xs font-semibold text-slate-700 block">5. Less: Advance Released in Oct 2025</span>
-                                <p class="text-[11px] text-slate-500">Paid vide Circular WR-11-2025-04 dated 16.10.2025</p>
-                            </div>
-                            <div class="text-right">
-                                <span id="advance-deduction-display" class="font-bold text-amber-700 text-sm">- ₹10,400</span>
-                            </div>
-                        </div>
-
-                        <!-- Summary Final Balance Row -->
-                        <div class="pt-4 flex justify-between items-center bg-slate-50 -mx-6 -mb-6 p-6 border-t border-slate-200">
-                            <div>
-                                <span id="final-label-text" class="text-sm font-bold text-slate-800 block">Balance Payment Released Now</span>
-                                <span id="final-note-text" class="text-[11px] text-slate-500">Final settlement after adjusting Oct 2025 advance</span>
-                            </div>
-                            <div class="text-right">
-                                <span id="final-balance-display" class="text-2xl font-black text-emerald-700">₹5,200</span>
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- COMBINED REPORT SECTION (Displayed when Combined Tab is chosen or print requested) -->
-                <div id="combined-report-container" class="hidden bg-white rounded-2xl shadow-md border border-slate-200 overflow-hidden p-6 space-y-6">
-                    <div class="border-b border-slate-200 pb-4 flex justify-between items-center">
-                        <div>
-                            <span class="text-xs font-bold px-2.5 py-1 rounded bg-amber-400 text-slate-900 uppercase tracking-wide">
-                                Combined Statement
-                            </span>
-                            <h3 class="text-xl font-extrabold text-fci-navy mt-1">
-                                FY 2024-25 Final PLI + FY 2025-26 Advance Combined Slip
-                            </h3>
-                            <p class="text-xs text-slate-500">
-                                Single comprehensive audit settlement sheet as per Circular WR-11-2026-07
-                            </p>
-                        </div>
-                        <button onclick="printCombinedSlip()" class="no-print text-xs bg-fci-navy hover:bg-fci-blue text-white px-3.5 py-2 rounded-lg font-semibold flex items-center gap-1.5 shadow">
-                            <i data-lucide="printer" class="w-4 h-4"></i> Print Statement
-                        </button>
-                    </div>
-
-                    <!-- Payout Executive Summary Box -->
-                    <div class="grid grid-cols-1 sm:grid-cols-3 gap-4 bg-slate-50 p-4 rounded-xl border border-slate-200 text-center">
-                        <div class="p-3 bg-white rounded-lg border border-slate-200">
-                            <span class="text-xs text-slate-500 font-semibold block">FY 2024-25 Final Balance</span>
-                            <span id="comb-sum-bal24" class="text-lg font-bold text-emerald-700">₹0</span>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">After Advance Adjustment</span>
-                        </div>
-                        <div class="p-3 bg-white rounded-lg border border-slate-200">
-                            <span class="text-xs text-slate-500 font-semibold block">FY 2025-26 PLI Advance</span>
-                            <span id="comb-sum-adv25" class="text-lg font-bold text-blue-700">₹0</span>
-                            <span class="text-[10px] text-slate-400 block mt-0.5">2/3rd (Max ₹25,000)</span>
-                        </div>
-                        <div class="p-3 bg-emerald-50 rounded-lg border border-emerald-200">
-                            <span class="text-xs text-emerald-900 font-bold block">TOTAL NET PAYABLE NOW</span>
-                            <span id="comb-sum-total" class="text-2xl font-black text-emerald-700">₹0</span>
-                            <span class="text-[10px] text-emerald-800 block mt-0.5">Net Disbursal to Employee</span>
-                        </div>
-                    </div>
-
-                    <!-- Dual Comparative Table -->
-                    <div class="overflow-x-auto">
-                        <table class="w-full text-xs border border-slate-200 text-left">
-                            <thead class="bg-slate-100 text-slate-800 font-bold">
-                                <tr>
-                                    <th class="p-2.5 border">Component / विवरण</th>
-                                    <th class="p-2.5 border text-right">FY 2024-25 (Final)</th>
-                                    <th class="p-2.5 border text-right">FY 2025-26 (Advance)</th>
-                                </tr>
-                            </thead>
-                            <tbody class="divide-y divide-slate-200">
-                                <tr>
-                                    <td class="p-2 border font-medium">1. Exact Annual Basic Wages (12 Months April-March)</td>
-                                    <td class="p-2 border text-right font-semibold text-slate-700" id="comb-tbl-wage24">₹0</td>
-                                    <td class="p-2 border text-right font-semibold text-slate-700" id="comb-tbl-wage25">₹0</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 border font-medium">2. Full Eligibility (2% Basic or 15% Labour Formula)</td>
-                                    <td class="p-2 border text-right font-semibold" id="comb-tbl-elig24">₹0</td>
-                                    <td class="p-2 border text-right font-semibold" id="comb-tbl-elig25">₹0</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 border font-medium">3. Pro-rata completed months factor</td>
-                                    <td class="p-2 border text-right" id="comb-tbl-prorata24">12/12 mo</td>
-                                    <td class="p-2 border text-right" id="comb-tbl-prorata25">12/12 mo</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 border font-medium">4. Leave Deductions (>60 days non-CL + LWP)</td>
-                                    <td class="p-2 border text-right text-red-600" id="comb-tbl-leave24">- ₹0</td>
-                                    <td class="p-2 border text-right text-slate-400">N/A (Advance stage)</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 border font-medium">5. Ceiling Applied</td>
-                                    <td class="p-2 border text-right font-semibold text-fci-navy" id="comb-tbl-cap24">Max ₹37,800</td>
-                                    <td class="p-2 border text-right font-semibold text-blue-700" id="comb-tbl-cap25">2/3rd (Max ₹25,000)</td>
-                                </tr>
-                                <tr>
-                                    <td class="p-2 border font-medium">6. Less: Advance Disbursed in Oct 2025 (WR-11-2025-04)</td>
-                                    <td class="p-2 border text-right text-amber-700 font-semibold" id="comb-tbl-advded24">- ₹0</td>
-                                    <td class="p-2 border text-right text-slate-400">N/A</td>
-                                </tr>
-                                <tr class="bg-amber-50 font-bold text-sm">
-                                    <td class="p-2.5 border text-slate-900">NET DISBURSABLE AMOUNT</td>
-                                    <td class="p-2.5 border text-right text-emerald-700" id="comb-tbl-net24">₹0</td>
-                                    <td class="p-2.5 border text-right text-blue-700" id="comb-tbl-net25">₹0</td>
-                                </tr>
-                                <tr class="bg-emerald-100 font-black text-sm">
-                                    <td colspan="2" class="p-3 border text-emerald-950">
-                                        TOTAL NET PAYABLE (COMBINED BALANCE + ADVANCE)
-                                    </td>
-                                    <td class="p-3 border text-right text-emerald-900 text-base" id="comb-tbl-grandtotal">
-                                        ₹0
-                                    </td>
-                                </tr>
-                            </tbody>
-                        </table>
-                    </div>
-
-                    <!-- Undertaking Status for 25-26 -->
-                    <div class="bg-blue-50 border border-blue-200 rounded-xl p-3.5 text-xs text-blue-900 flex items-start gap-2.5">
-                        <i data-lucide="info" class="w-4 h-4 text-blue-600 mt-0.5 shrink-0"></i>
-                        <div>
-                            <strong>Undertaking Compliance:</strong> In terms of Para 2(b) of Circular WR-11-2026-07, the PLI advance of 2025-26 is released on furnishing Annexure-I Undertaking to refund/adjust against future dues if the final eligibility is less than the advance paid.
-                        </div>
-                    </div>
-                </div>
-
-                <!-- Circular Formula & Reference Guide -->
-                <div class="bg-white rounded-2xl shadow-sm border border-slate-200 p-6 no-print space-y-4">
-                    <h4 class="font-bold text-slate-800 text-sm flex items-center gap-2">
-                        <i data-lucide="book-open" class="w-4 h-4 text-fci-blue"></i>
-                        Circular Provisions & Calculation Rules Reference
-                    </h4>
-
-                    <div class="grid grid-cols-1 md:grid-cols-2 gap-3 text-xs">
-                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-                            <span class="font-bold text-fci-navy block">Category I, II, III & IV Staff</span>
-                            <p class="text-slate-600 leading-relaxed">
-                                &bull; FY 2024-25: <strong>2% of Revised Basic Pay</strong>.<br>
-                                &bull; Max overall limit: <strong>₹37,800/-</strong>.<br>
-                                &bull; 2025-26 Advance: <strong>2/3rd of 2% Basic Pay</strong> (Max ₹25,000/-).
-                            </p>
-                        </div>
-
-                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-                            <span class="font-bold text-fci-navy block">Departmental & DPS Labourers</span>
-                            <p class="text-slate-600 leading-relaxed">
-                                &bull; <strong>15% of min(Basic + IDA, ₹21,000) &times; Months</strong>.<br>
-                                &bull; DPS includes piece-rate earning + <strong>₹50/day IR</strong>.<br>
-                                &bull; FY 24-25 Max: <strong>₹37,800/-</strong> | Advance Max: <strong>₹25,000/-</strong>.
-                            </p>
-                        </div>
-
-                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-                            <span class="font-bold text-amber-800 block">Leave & Ineligibility Clauses</span>
-                            <p class="text-slate-600 leading-relaxed">
-                                &bull; Pro-rata deduction for leave > <strong>60 days</strong> (excl CL).<br>
-                                &bull; <strong>Zero PLI</strong> for Leave Without Pay (LWP).<br>
-                                &bull; Trainees/MTs/Deputation: <strong>Not admissible</strong>.
-                            </p>
-                        </div>
-
-                        <div class="p-3 bg-slate-50 rounded-xl border border-slate-200 space-y-1">
-                            <span class="font-bold text-emerald-800 block">Advance Recovery / Undertaking</span>
-                            <p class="text-slate-600 leading-relaxed">
-                                &bull; Excess advance paid is <strong>adjustable/recoverable</strong>.<br>
-                                &bull; 2025-26 advance requires signed <strong>Annexure-I Undertaking</strong> to refund if applicable.
-                            </p>
-                        </div>
-                    </div>
-                </div>
-
-                <!-- PRINT VIEW SLIP TEMPLATE (Rendered when user clicks Print) -->
-                <div class="print-only p-8 bg-white text-black space-y-4">
-                    <div class="text-center border-b pb-4">
-                        <h2 class="text-xl font-bold uppercase tracking-wider">PERFORMANCE LINKED INCENTIVE STATEMENT</h2>
-                        <h3 class="text-sm font-semibold">ACCOUNTS & ESTABLISHMENT WING</h3>
-                        <p class="text-xs text-gray-600 mt-1">PLI CALCULATION & DISBURSAL STATEMENT (Circular No. WR-11-2026-07 dated 04-11-2026)</p>
-                    </div>
-
-                    <div class="grid grid-cols-2 gap-4 text-xs pt-2">
-                        <div>
-                            <p><strong>Scheme:</strong> <span id="print-scheme-title">Final PLI for FY 2024-25</span></p>
-                            <p><strong>Employee Category:</strong> <span id="print-category-title">Cat I/II/III/IV</span></p>
-                            <p><strong>Calculation Base:</strong> <span id="print-wage-base">₹65,000 / month</span></p>
-                        </div>
-                        <div>
-                            <p><strong>Service Rendered:</strong> <span id="print-service-months">12 Completed Months</span></p>
-                            <p><strong>Leave Days Deducted:</strong> <span id="print-leave-deductions">0 Days</span></p>
-                            <p><strong>Statement Date:</strong> <span id="print-today-date">04-11-2026</span></p>
-                        </div>
-                    </div>
-
-                    <table class="w-full text-xs border border-gray-300 mt-4 text-left">
-                        <thead class="bg-gray-100">
-                            <tr>
-                                <th class="p-2 border">S.No</th>
-                                <th class="p-2 border">Calculation Component</th>
-                                <th class="p-2 border text-right">Amount (₹)</th>
-                            </tr>
-                        </thead>
-                        <tbody>
-                            <tr>
-                                <td class="p-2 border">1</td>
-                                <td class="p-2 border" id="print-item1-desc">Gross PLI Eligibility before Pro-rata</td>
-                                <td class="p-2 border text-right" id="print-item1-val">₹15,600.00</td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border">2</td>
-                                <td class="p-2 border" id="print-item2-desc">Pro-rata Service Adjustment</td>
-                                <td class="p-2 border text-right" id="print-item2-val">₹15,600.00</td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border">3</td>
-                                <td class="p-2 border">Leave deductions (>60 days non-CL + LWP)</td>
-                                <td class="p-2 border text-right" id="print-item3-val">₹0.00</td>
-                            </tr>
-                            <tr>
-                                <td class="p-2 border">4</td>
-                                <td class="p-2 border" id="print-item4-desc">Ceiling Applied (Max ₹37,800 / ₹25,000)</td>
-                                <td class="p-2 border text-right" id="print-item4-val">₹15,600.00</td>
-                            </tr>
-                            <tr id="print-advance-row">
-                                <td class="p-2 border">5</td>
-                                <td class="p-2 border">Less: Advance already disbursed vide WR-11-2025-04</td>
-                                <td class="p-2 border text-right" id="print-item5-val">₹10,400.00</td>
-                            </tr>
-                            <tr class="font-bold bg-gray-50">
-                                <td class="p-2 border" colspan="2" id="print-final-label">NET BALANCE PAYABLE (FINAL)</td>
-                                <td class="p-2 border text-right text-sm" id="print-final-val">₹5,200.00</td>
-                            </tr>
-                        </tbody>
-                    </table>
-
-                    <div class="pt-6 text-xs space-y-4">
-                        <p class="italic text-gray-600">
-                            Note: Disbursal is subject to the conditions laid in circular WR-11-2026-07 and pending Writ Petition outcomes.
-                        </p>
-                        <div class="flex justify-between pt-12">
-                            <div class="text-center w-48 border-t border-gray-400 pt-1">
-                                Beneficiary Signature
-                            </div>
-                            <div class="text-center w-48 border-t border-gray-400 pt-1">
-                                Dealing Assistant / DDO
-                            </div>
-                        </div>
-                    </div>
-                </div>
-
-            </div>
-        </div>
-
-    </main>
-
-    <!-- Annexure-I Undertaking Modal -->
-    <div id="undertaking-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-            <div class="p-5 border-b border-slate-200 flex justify-between items-center bg-slate-50 sticky top-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="file-check" class="w-5 h-5 text-fci-blue"></i>
-                    <h3 class="font-bold text-slate-800">Annexure-I: Undertaking Form</h3>
-                </div>
-                <button onclick="closeUndertakingModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="p-6 text-sm text-slate-800 space-y-4 leading-relaxed font-serif" id="undertaking-content">
-                <div class="text-center pb-2 border-b">
-                    <p class="font-bold uppercase tracking-wide">Annexure to Circular No. WR-11-2026-07 dated 04-11-2026</p>
-                    <h4 class="text-lg font-extrabold mt-1">UNDERTAKING (Annexure-I)</h4>
-                </div>
-
-                <p class="pt-2">
-                    I, Shri/Ms. <span class="border-b-2 border-dotted border-slate-600 inline-block w-48 text-center font-sans font-semibold" id="modal-emp-name">_________________</span>, 
-                    presently working as <span class="border-b-2 border-dotted border-slate-600 inline-block w-40 text-center font-sans font-semibold" id="modal-emp-desig">_________________</span> 
-                    son/wife/daughter of Shri <span class="border-b-2 border-dotted border-slate-600 inline-block w-48 text-center font-sans">_________________</span> 
-                    in <span class="border-b-2 border-dotted border-slate-600 inline-block w-52 text-center font-sans">the Organization</span> 
-                    undertake to refund the amount being paid to me in terms of Circular No. WR-11-2026-07 dated 04-11-2026 in case, 
-                    it is decided by the Government/Management that the amount is not payable under PLI.
-                </p>
-
-                <p>
-                    Further, in case the amount of PLI payable works out to be less than the PLI being paid, due to any reason, 
-                    the excess payment received can be recovered against future dues/arrears.
-                </p>
-
-                <div class="pt-8 grid grid-cols-2 gap-6 font-sans text-xs">
-                    <div class="space-y-2">
-                        <p><strong>Station:</strong> ____________________</p>
-                        <p><strong>Date:</strong> <span id="undertaking-date">04-11-2026</span></p>
-                        <p><strong>Office:</strong> ____________________</p>
-                    </div>
-                    <div class="text-right space-y-2">
-                        <p class="pt-6">_____________________________</p>
-                        <p><strong>SIGNATURE</strong></p>
-                        <p><strong>CPF No:</strong> ____________________</p>
-                        <p><strong>DESIGNATION:</strong> ______________</p>
-                    </div>
-                </div>
-            </div>
-
-            <div class="p-4 bg-slate-50 border-t border-slate-200 flex justify-end gap-2">
-                <button onclick="closeUndertakingModal()" class="px-4 py-2 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition">
-                    Close
-                </button>
-                <button onclick="printUndertaking()" class="px-4 py-2 text-xs font-semibold text-white bg-fci-navy hover:bg-fci-dark rounded-lg flex items-center gap-1.5 transition">
-                    <i data-lucide="printer" class="w-3.5 h-3.5"></i>
-                    Print Undertaking
-                </button>
-            </div>
-        </div>
+      <!-- Sync Status & Export Actions -->
+      <div class="flex items-center gap-2 flex-wrap">
+        <span id="syncStatusBadge" class="inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-amber-500/20 text-amber-200 border border-amber-400/40">
+          <span class="w-2 h-2 rounded-full bg-amber-400 animate-pulse"></span>
+          Local Mode (Paste Firebase Keys)
+        </span>
+        <button type="button" onclick="exportData('xlsx')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+          <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Excel
+        </button>
+        <button type="button" onclick="exportData('csv')" class="bg-slate-700 hover:bg-slate-600 text-white text-xs font-medium px-3 py-1.5 rounded-lg flex items-center gap-1.5 transition">
+          <i data-lucide="download" class="w-4 h-4"></i> CSV
+        </button>
+      </div>
     </div>
 
-    <!-- Month-Wise Basic Pay Breakdown Modal -->
-    <div id="monthwise-modal" class="fixed inset-0 bg-slate-900/60 backdrop-blur-sm z-50 flex items-center justify-center p-4 hidden">
-        <div class="bg-white rounded-2xl max-w-2xl w-full max-h-[90vh] overflow-y-auto shadow-2xl border border-slate-200">
-            <div class="p-4 border-b border-slate-200 flex justify-between items-center bg-slate-50 sticky top-0">
-                <div class="flex items-center gap-2">
-                    <i data-lucide="table" class="w-5 h-5 text-fci-blue"></i>
-                    <div>
-                        <h3 class="font-bold text-slate-800 text-sm sm:text-base">माह-वार बेसिक पे विवरण (Month-wise Basic Pay Table)</h3>
-                        <p class="text-[11px] text-slate-500">Based on 3% increments and promotion back-calculation for FY 2024-25</p>
-                    </div>
-                </div>
-                <button onclick="toggleMonthWiseModal()" class="text-slate-400 hover:text-slate-700 p-1 rounded-lg">
-                    <i data-lucide="x" class="w-5 h-5"></i>
-                </button>
-            </div>
-            
-            <div class="p-5 space-y-4">
-                <div class="overflow-x-auto">
-                    <table class="w-full text-xs border border-slate-200 text-left">
-                        <thead class="bg-slate-100 text-slate-700 font-semibold">
-                            <tr>
-                                <th class="p-2 border">माह (Month)</th>
-                                <th class="p-2 border">घटना / स्थिति (Event / Increment)</th>
-                                <th class="p-2 border text-right">मासिक बेसिक पे (Basic Pay ₹)</th>
-                            </tr>
-                        </thead>
-                        <tbody id="monthwise-table-body" class="divide-y divide-slate-100 font-medium">
-                            <!-- Injected dynamically -->
-                        </tbody>
-                        <tfoot class="bg-amber-50 font-bold text-slate-800">
-                            <tr>
-                                <td colspan="2" class="p-2 border">कुल वित्तीय वर्ष बेसिक पे (Total Annual Basic)</td>
-                                <td id="monthwise-total-basic" class="p-2 border text-right text-fci-navy">₹0</td>
-                            </tr>
-                            <tr>
-                                <td colspan="2" class="p-2 border">2% PLI पात्रता (Eligible PLI before Ceiling)</td>
-                                <td id="monthwise-total-pli" class="p-2 border text-right text-emerald-700">₹0</td>
-                            </tr>
-                        </tfoot>
-                    </table>
-                </div>
+    <!-- 3-Stage Navigation Tabs -->
+    <nav class="bg-white text-slate-600 border-b border-slate-200">
+      <div class="max-w-7xl mx-auto px-4 flex gap-5 overflow-x-auto text-xs sm:text-sm">
+        <button type="button" onclick="switchTab('stage1')" id="tab-stage1" class="py-3 px-1 whitespace-nowrap tab-active flex items-center gap-1.5">
+          <span class="bg-blue-100 text-blue-800 font-bold px-1.5 py-0.5 rounded text-[11px]">1</span>
+          Challan Entry
+        </button>
+        <button type="button" onclick="switchTab('stage2')" id="tab-stage2" class="py-3 px-1 whitespace-nowrap flex items-center gap-1.5">
+          <span class="bg-amber-100 text-amber-800 font-bold px-1.5 py-0.5 rounded text-[11px]">2</span>
+          Pending Dumping
+          <span id="countStage2" class="ml-0.5 bg-sky-100 text-sky-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" onclick="switchTab('stage3')" id="tab-stage3" class="py-3 px-1 whitespace-nowrap flex items-center gap-1.5">
+          <span class="bg-purple-100 text-purple-800 font-bold px-1.5 py-0.5 rounded text-[11px]">3</span>
+          Final Weight &amp; QC Analysis
+          <span id="countStage3" class="ml-0.5 bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
+        </button>
+        <button type="button" onclick="switchTab('register')" id="tab-register" class="py-3 px-1 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="table" class="w-4 h-4"></i> Complete Register
+        </button>
+        <button type="button" onclick="switchTab('masters')" id="tab-masters" class="py-3 px-1 whitespace-nowrap flex items-center gap-1.5">
+          <i data-lucide="settings-2" class="w-4 h-4"></i> Masters &amp; Rules
+        </button>
+      </div>
+    </nav>
+  </header>
 
-                <div class="bg-slate-50 p-3 rounded-xl border border-slate-200 text-xs text-slate-600">
-                    <p class="font-bold text-slate-800 mb-1">गणना नियम (Computation Rule):</p>
-                    <p>यदि कर्मचारी ने वर्तमान बेसिक पे दर्ज की है, तो 3% वार्षिक इंक्रीमेंट (जुलाई/जनवरी) तथा प्रमोशन इंक्रीमेंट को रिवर्स (बैक-कैलकुलेट) करके FY 2024-25 के प्रत्येक माह (अप्रैल 2024 से मार्च 2025) की वास्तविक बेसिक पे निकाली जाती है। 2% PLI इसी सटीक कुल बेसिक पे पर देय होता है।</p>
-                </div>
-            </div>
-
-            <div class="p-3 bg-slate-50 border-t border-slate-200 flex justify-end">
-                <button onclick="toggleMonthWiseModal()" class="px-4 py-1.5 text-xs font-semibold text-slate-700 bg-white border border-slate-300 rounded-lg hover:bg-slate-100 transition">
-                    बंद करें (Close)
-                </button>
-            </div>
-        </div>
+  <!-- Live On-Screen Status Banner -->
+  <div id="statusToast" class="hidden max-w-7xl mx-auto px-4 pt-4">
+    <div id="statusToastBox" class="p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-3">
+      <span id="statusToastMsg"></span>
+      <button type="button" onclick="document.getElementById('statusToast').classList.add('hidden')" class="underline font-bold">Dismiss</button>
     </div>
+  </div>
 
-    <!-- Annexure-I Undertaking Modal -->
-    <!-- Footer -->
-    <footer class="bg-white border-t border-slate-200 text-slate-500 text-xs py-4 no-print mt-auto">
-        <div class="max-w-7xl mx-auto px-4 sm:px-6 flex flex-col sm:flex-row justify-between items-center gap-2">
+  <main class="max-w-7xl mx-auto px-4 py-6">
+
+    <!-- ==================== STAGE 1: CHALLAN ENTRY ==================== -->
+    <section id="view-stage1" class="space-y-6">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-4 mb-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">Step 1 of 3</span>
+            <h2 class="text-base font-bold text-slate-800 mt-1" id="stage1Heading">Challan Arrival Entry</h2>
+            <p class="text-xs text-slate-500">Record Lot No., Challan Bags, Agency, Rice Mill, Truck No., and Challan Photo before physical dumping.</p>
+          </div>
+          <button type="button" onclick="resetStage1Form()" class="text-xs text-slate-500 hover:text-slate-800 underline">Clear Form</button>
+        </div>
+
+        <!-- Duplicate Lot Alert Banner -->
+        <div id="duplicateLotAlert" class="hidden mb-5 p-4 rounded-lg bg-amber-50 border border-amber-300 text-amber-900 text-sm">
+          <div class="flex flex-wrap items-start justify-between gap-3">
+            <div class="space-y-1">
+              <div class="font-bold flex items-center gap-1.5 text-amber-800">
+                <i data-lucide="alert-triangle" class="w-4 h-4"></i>
+                Existing Record Found for Lot No.: <span id="dupLotNumberDisplay" class="underline"></span>
+              </div>
+              <p id="dupLotSummary" class="text-xs text-amber-800"></p>
+            </div>
+            <button type="button" id="loadDuplicateBtn" class="bg-amber-600 hover:bg-amber-700 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">
+              Edit Full Lot Record
+            </button>
+          </div>
+        </div>
+
+        <form id="stage1Form" class="space-y-5">
+          <input type="hidden" id="editingDocId" value="" />
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4">
             <div>
-                Performance Linked Incentive (PLI) Advisory Engine
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Lot No. (Challan No.) *</label>
+              <input type="text" id="lotNumber" placeholder="e.g. LOT-2026-041" required oninput="checkDuplicateLot(this.value)"
+                class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm uppercase font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
-            <div class="flex items-center gap-4">
-                <span>Wage Revision: Circulars 29.06.18, 27.02.19 & 11.10.19</span>
-            </div>
-        </div>
-    </footer>
 
-    <!-- JavaScript Engine -->
-    <script>
-        // State variables
-        let currentTab = '2024-25'; // '2024-25' or '2025-26' or 'combined'
-        
-        // Initialize
-        document.addEventListener('DOMContentLoaded', () => {
-            lucide.createIcons();
-            const today = new Date();
-            const dateStr = today.toLocaleDateString('en-GB', { day: '2-digit', month: '2-digit', year: 'numeric' });
-            const printDateElem = document.getElementById('print-today-date');
-            if (printDateElem) printDateElem.innerText = dateStr;
-            const underDateElem = document.getElementById('undertaking-date');
-            if (underDateElem) underDateElem.innerText = dateStr;
-            calculatePLI();
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Challan Bags *</label>
+              <input type="number" min="1" id="challanBags" placeholder="e.g. 580" required
+                class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Truck Number *</label>
+              <input type="text" id="truckNumber" placeholder="e.g. UP71 AT 4512" required
+                class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="grid grid-cols-1 md:grid-cols-3 gap-4 items-start">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Agency *</label>
+              <select id="agencySelect" required class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="">-- Select Agency --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Rice Mill *</label>
+              <select id="riceMillSelect" required class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none">
+                <option value="">-- Select Rice Mill --</option>
+              </select>
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Challan Photo</label>
+              <input type="file" id="challanPhotoInput" accept="image/*" onchange="previewChallanPhoto(event)"
+                class="w-full text-xs text-slate-600 file:mr-3 file:py-2 file:px-3 file:rounded-lg file:border-0 file:text-xs file:font-semibold file:bg-blue-50 file:text-blue-700 hover:file:bg-blue-100 border border-slate-300 rounded-lg" />
+              <div id="photoPreviewWrap" class="hidden mt-2 flex items-center gap-2">
+                <img id="photoPreviewImg" src="" alt="Challan Preview" class="h-12 w-12 object-cover rounded border" />
+                <span id="photoStatusText" class="text-xs text-slate-500">Photo attached</span>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3 pt-2">
+            <button type="submit" id="saveStage1Btn" class="bg-blue-700 hover:bg-blue-800 text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Save Challan &amp; Send to Physical Dumping
+            </button>
+          </div>
+        </form>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 2: PHYSICAL DUMPING ==================== -->
+    <section id="view-stage2" class="hidden space-y-6">
+      <div id="stage2FormCard" class="hidden bg-white rounded-xl shadow-md border-2 border-amber-400 p-6">
+        <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-4">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-amber-800 bg-amber-100 px-2 py-0.5 rounded">Step 2 of 3 — Physical Check &amp; Stacking</span>
+            <h3 class="text-base font-bold text-slate-900 mt-1">
+              Physical Dumping Details for Lot: <span id="s2LotTitle" class="text-blue-700 underline"></span>
+            </h3>
+            <p id="s2LotMeta" class="text-xs text-slate-500 mt-0.5"></p>
+          </div>
+          <button type="button" onclick="closeStage2Form()" class="text-xs bg-slate-100 hover:bg-slate-200 px-3 py-1.5 rounded-lg font-medium">Cancel</button>
+        </div>
+
+        <form id="stage2Form" class="space-y-4">
+          <input type="hidden" id="s2DocId" value="" />
+
+          <div class="grid grid-cols-1 md:grid-cols-2 gap-4">
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Dumping Date *</label>
+              <input type="date" id="s2DumpingDate" required class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            </div>
+
+            <div>
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Stack Number *</label>
+              <input type="text" id="s2StackNumber" placeholder="e.g. G-04 / Stack-12" required
+                class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm uppercase font-semibold focus:ring-2 focus:ring-amber-500 focus:outline-none" />
+            </div>
+          </div>
+
+          <div class="bg-slate-50 border border-slate-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <div>
+                <label class="block text-xs font-bold text-slate-800">Gunny Crop &amp; Number of Bags *</label>
+                <p class="text-xs text-slate-500">Select one or more Gunny Crops found during physical check and enter bag counts for each.</p>
+              </div>
+              <div class="text-xs font-bold text-blue-900 bg-blue-100 px-3 py-1 rounded-full">
+                Dumped Bags Total: <span id="s2TotalBagsBadge">0</span>
+                <span class="text-slate-600 font-normal ml-1">(Challan: <span id="s2ChallanBagsRef">0</span>)</span>
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2.5 pt-1" id="gunnyCropCheckboxes">
+              <label class="inline-flex items-center gap-2 bg-white border border-slate-300 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer hover:border-blue-500">
+                <input type="checkbox" value="KMS 2026-27" class="gunny-crop-cb rounded text-blue-600" onchange="renderGunnyInputs()" />
+                KMS 2026-27
+              </label>
+              <label class="inline-flex items-center gap-2 bg-white border border-slate-300 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer hover:border-blue-500">
+                <input type="checkbox" value="RMS 2026-27" class="gunny-crop-cb rounded text-blue-600" onchange="renderGunnyInputs()" />
+                RMS 2026-27
+              </label>
+              <label class="inline-flex items-center gap-2 bg-white border border-slate-300 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer hover:border-blue-500">
+                <input type="checkbox" value="KMS 2025-26" class="gunny-crop-cb rounded text-blue-600" onchange="renderGunnyInputs()" />
+                KMS 2025-26
+              </label>
+              <label class="inline-flex items-center gap-2 bg-white border border-slate-300 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer hover:border-blue-500">
+                <input type="checkbox" value="RMS 2025-26" class="gunny-crop-cb rounded text-blue-600" onchange="renderGunnyInputs()" />
+                RMS 2025-26
+              </label>
+              <label class="inline-flex items-center gap-2 bg-white border border-slate-300 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer hover:border-blue-500">
+                <input type="checkbox" value="KMS 2024-25" class="gunny-crop-cb rounded text-blue-600" onchange="renderGunnyInputs()" />
+                KMS 2024-25
+              </label>
+              <label class="inline-flex items-center gap-2 bg-white border border-slate-300 px-3 py-2 rounded-lg text-xs font-medium cursor-pointer hover:border-blue-500">
+                <input type="checkbox" value="RMS 2023-24" class="gunny-crop-cb rounded text-blue-600" onchange="renderGunnyInputs()" />
+                RMS 2023-24
+              </label>
+            </div>
+
+            <div id="dynamicGunnyCounts" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-3 pt-2"></div>
+          </div>
+
+          <div class="flex justify-end gap-3">
+            <button type="submit" id="saveStage2Btn" class="bg-amber-600 hover:bg-amber-700 text-white font-semibold text-sm px-6 py-2.5 rounded-lg shadow-sm flex items-center gap-2 transition">
+              <i data-lucide="check-circle" class="w-4 h-4"></i> Confirm Dumping &amp; Send to Final Weight / QC
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Queue Table of Lots Pending Physical Dumping -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-800">Lots Awaiting Physical Dumping (Stage 2)</h2>
+          <p class="text-xs text-slate-500">Click <b>Record Dumping</b> after physical inspection to enter Dumping Date, Stack Number, and Gunny Crop bag counts.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3">Lot No.</th>
+                <th class="p-3">Agency</th>
+                <th class="p-3">Rice Mill</th>
+                <th class="p-3">Truck Number</th>
+                <th class="p-3">Challan Bags</th>
+                <th class="p-3">Challan Photo</th>
+                <th class="p-3">Action</th>
+              </tr>
+            </thead>
+            <tbody id="stage2TableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== STAGE 3: FINAL WEIGHT & QC ANALYSIS ==================== -->
+    <section id="view-stage3" class="hidden space-y-4">
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="mb-4">
+          <span class="text-[11px] font-bold uppercase tracking-wider text-purple-800 bg-purple-100 px-2 py-0.5 rounded">Step 3 of 3</span>
+          <h2 class="text-base font-bold text-slate-800 mt-1">Final Weight, Analysis Date, Result &amp; Moisture Entry</h2>
+          <p class="text-xs text-slate-500">Complete weighbridge and lab moisture analysis for dumped lots to finalize the entry.</p>
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3">Lot No. &amp; Dumping Date</th>
+                <th class="p-3">Mill / Agency</th>
+                <th class="p-3">Truck / Stack</th>
+                <th class="p-3">Gunny Breakdown</th>
+                <th class="p-3">Final Weight (Qtl) *</th>
+                <th class="p-3">Analysis Date *</th>
+                <th class="p-3">Moisture (%) *</th>
+                <th class="p-3">Result *</th>
+                <th class="p-3">Finalize</th>
+              </tr>
+            </thead>
+            <tbody id="stage3TableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== COMPLETE REGISTER (WITH FULL 3-STAGE EDIT PANEL) ==================== -->
+    <section id="view-register" class="hidden space-y-6">
+
+      <!-- Unified Full-Lot Edit Drawer (Opens when clicking Edit on any lot in Complete Register) -->
+      <div id="fullEditCard" class="hidden bg-white rounded-xl shadow-md border-2 border-blue-600 p-6">
+        <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-5">
+          <div>
+            <span class="text-[11px] font-bold uppercase tracking-wider text-blue-800 bg-blue-100 px-2 py-0.5 rounded">Unified Lot Editor — All 3 Stages</span>
+            <h3 class="text-base font-bold text-slate-900 mt-1">
+              Editing Complete Record for Lot: <span id="feLotTitle" class="text-blue-700 underline"></span>
+            </h3>
+          </div>
+          <button type="button" onclick="closeFullEditCard()" class="text-xs bg-slate-100 hover:bg-slate-200 text-slate-700 px-3 py-1.5 rounded-lg font-semibold">
+            Close Editor
+          </button>
+        </div>
+
+        <form id="fullEditForm" class="space-y-5">
+          <input type="hidden" id="feDocId" value="" />
+
+          <!-- Section A: Stage 1 Challan Fields -->
+          <div class="bg-sky-50/60 border border-sky-200 rounded-xl p-4 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-sky-900">Stage 1 — Challan Details</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Lot No. *</label>
+                <input type="text" id="feLotNumber" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs uppercase font-bold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Challan Bags *</label>
+                <input type="number" min="1" id="feChallanBags" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Agency *</label>
+                <select id="feAgency" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Rice Mill *</label>
+                <select id="feRiceMill" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Truck Number *</label>
+                <input type="text" id="feTruckNumber" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs uppercase bg-white" />
+              </div>
+            </div>
+            <div class="flex flex-wrap items-center gap-4 pt-1">
+              <div class="flex-1 min-w-[220px]">
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Replace Challan Photo (Optional)</label>
+                <input type="file" id="fePhotoInput" accept="image/*" onchange="previewFullEditPhoto(event)"
+                  class="w-full text-xs text-slate-600 file:mr-2 file:py-1 file:px-2.5 file:rounded file:border-0 file:text-xs file:font-semibold file:bg-blue-100 file:text-blue-800 border border-slate-300 rounded-lg bg-white" />
+              </div>
+              <div id="fePhotoPreviewWrap" class="hidden flex items-center gap-2">
+                <img id="fePhotoPreviewImg" src="" alt="Challan" class="h-11 w-11 object-cover rounded border" />
+                <span id="fePhotoStatus" class="text-xs text-slate-600">Current photo</span>
+              </div>
+            </div>
+          </div>
+
+          <!-- Section B: Stage 2 Physical Dumping Fields -->
+          <div class="bg-amber-50/60 border border-amber-200 rounded-xl p-4 space-y-3">
+            <div class="flex flex-wrap items-center justify-between gap-2">
+              <h4 class="text-xs font-bold uppercase tracking-wider text-amber-900">Stage 2 — Physical Dumping &amp; Gunny Crop</h4>
+              <span class="text-xs font-bold text-blue-900 bg-blue-100 px-2.5 py-0.5 rounded-full">
+                Dumped Bags Total: <span id="feTotalBagsBadge">0</span>
+              </span>
+            </div>
+
+            <div class="grid grid-cols-1 sm:grid-cols-2 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Dumping Date</label>
+                <input type="date" id="feDumpingDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Stack Number</label>
+                <input type="text" id="feStackNumber" placeholder="e.g. G-04 / Stack-12" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs uppercase font-semibold bg-white" />
+              </div>
+            </div>
+
+            <div class="flex flex-wrap gap-2 pt-1" id="feGunnyCheckboxes">
+              <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                <input type="checkbox" value="KMS 2026-27" class="fe-gunny-cb rounded text-blue-600" onchange="renderFullEditGunnyInputs()" /> KMS 2026-27
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                <input type="checkbox" value="RMS 2026-27" class="fe-gunny-cb rounded text-blue-600" onchange="renderFullEditGunnyInputs()" /> RMS 2026-27
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                <input type="checkbox" value="KMS 2025-26" class="fe-gunny-cb rounded text-blue-600" onchange="renderFullEditGunnyInputs()" /> KMS 2025-26
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                <input type="checkbox" value="RMS 2025-26" class="fe-gunny-cb rounded text-blue-600" onchange="renderFullEditGunnyInputs()" /> RMS 2025-26
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                <input type="checkbox" value="KMS 2024-25" class="fe-gunny-cb rounded text-blue-600" onchange="renderFullEditGunnyInputs()" /> KMS 2024-25
+              </label>
+              <label class="inline-flex items-center gap-1.5 bg-white border border-slate-300 px-2.5 py-1.5 rounded-lg text-xs font-medium cursor-pointer">
+                <input type="checkbox" value="RMS 2023-24" class="fe-gunny-cb rounded text-blue-600" onchange="renderFullEditGunnyInputs()" /> RMS 2023-24
+              </label>
+            </div>
+
+            <div id="feDynamicGunnyCounts" class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-3 lg:grid-cols-6 gap-2.5"></div>
+          </div>
+
+          <!-- Section C: Stage 3 Final Weight & QC Analysis Fields -->
+          <div class="bg-purple-50/60 border border-purple-200 rounded-xl p-4 space-y-3">
+            <h4 class="text-xs font-bold uppercase tracking-wider text-purple-900">Stage 3 — Final Weight, Analysis &amp; Workflow Status</h4>
+            <div class="grid grid-cols-1 sm:grid-cols-2 md:grid-cols-5 gap-3">
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Final Weight (Qtl)</label>
+                <input type="number" step="0.01" id="feFinalWeight" placeholder="e.g. 290.00" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Analysis Date</label>
+                <input type="date" id="feAnalysisDate" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Moisture (%)</label>
+                <input type="number" step="0.1" min="0" max="30" id="feMoisture" placeholder="e.g. 13.8" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white" />
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">QC Result</label>
+                <select id="feQcResult" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white">
+                  <option value="">-- Pending --</option>
+                  <option value="Accepted">Accepted</option>
+                  <option value="Rejected">Rejected</option>
+                </select>
+              </div>
+              <div>
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Workflow Stage</label>
+                <select id="feStage" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs font-semibold bg-white">
+                  <option value="Pending Dumping">1. Pending Dumping</option>
+                  <option value="Pending QC & Weight">2. Pending QC &amp; Weight</option>
+                  <option value="Completed">3. Completed</option>
+                </select>
+              </div>
+            </div>
+          </div>
+
+          <div class="flex justify-end gap-3">
+            <button type="button" onclick="closeFullEditCard()" class="bg-slate-200 hover:bg-slate-300 text-slate-800 text-xs font-semibold px-4 py-2 rounded-lg">
+              Cancel
+            </button>
+            <button type="submit" id="saveFullEditBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-6 py-2 rounded-lg shadow-sm flex items-center gap-1.5">
+              <i data-lucide="save" class="w-4 h-4"></i> Save All Changes
+            </button>
+          </div>
+        </form>
+      </div>
+
+      <!-- Complete Register Table -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Complete Dumping Register (KMS 2026-27)</h2>
+            <p class="text-xs text-slate-500">Click <b>Edit</b> on any lot to modify Stage 1 Challan, Stage 2 Dumping, or Stage 3 Weight &amp; QC details.</p>
+          </div>
+          <input type="text" id="registerSearch" oninput="renderTables()" placeholder="Search Lot, Mill, Agency, Truck, Stack..."
+            class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-64 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        </div>
+        <div class="overflow-x-auto">
+          <table class="w-full text-left border-collapse text-xs">
+            <thead>
+              <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                <th class="p-3">Lot No.</th>
+                <th class="p-3">Agency / Rice Mill</th>
+                <th class="p-3">Truck No.</th>
+                <th class="p-3">Dumping Date</th>
+                <th class="p-3">Stack No.</th>
+                <th class="p-3">Gunny Crop &amp; Bags</th>
+                <th class="p-3">Final Wt (Qtl)</th>
+                <th class="p-3">Analysis Date</th>
+                <th class="p-3">Moisture %</th>
+                <th class="p-3">Result / Stage</th>
+                <th class="p-3">Actions</th>
+              </tr>
+            </thead>
+            <tbody id="registerTableBody" class="divide-y divide-slate-200"></tbody>
+          </table>
+        </div>
+      </div>
+    </section>
+
+    <!-- ==================== MASTERS & TAB RULES ==================== -->
+    <section id="view-masters" class="hidden space-y-6">
+      <div class="grid grid-cols-1 lg:grid-cols-3 gap-6">
+
+        <!-- Master 1: Rice Mills -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="factory" class="w-4 h-4 text-blue-600"></i> Rice Mill Master
+            </h3>
+            <span id="millCount" class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-semibold">0</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="newMillInput" placeholder="Enter Rice Mill Name..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+            <button type="button" onclick="addMasterItem('riceMills', 'newMillInput')" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Add</button>
+          </div>
+          <ul id="riceMillList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto text-xs"></ul>
+        </div>
+
+        <!-- Master 2: Agencies -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b pb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="building-2" class="w-4 h-4 text-emerald-600"></i> Agency Master
+            </h3>
+            <span id="agencyCount" class="text-xs bg-slate-100 px-2 py-0.5 rounded-full font-semibold">0</span>
+          </div>
+          <div class="flex gap-2">
+            <input type="text" id="newAgencyInput" placeholder="Enter Agency Name..." class="flex-1 border border-slate-300 rounded-lg px-3 py-1.5 text-xs" />
+            <button type="button" onclick="addMasterItem('agencies', 'newAgencyInput')" class="bg-emerald-700 hover:bg-emerald-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg">Add</button>
+          </div>
+          <ul id="agencyList" class="divide-y divide-slate-100 max-h-80 overflow-y-auto text-xs"></ul>
+        </div>
+
+        <!-- Master 3: Editable Tab Rules -->
+        <div class="bg-white rounded-xl shadow-sm border border-blue-200 p-5 space-y-4">
+          <div class="flex items-center justify-between border-b border-blue-100 pb-3">
+            <h3 class="text-sm font-bold text-blue-900 flex items-center gap-1.5">
+              <i data-lucide="sliders" class="w-4 h-4 text-blue-600"></i> Editable Tab Rules
+            </h3>
+            <span class="text-[11px] bg-blue-50 text-blue-700 px-2 py-0.5 rounded-full font-semibold">Live Sync</span>
+          </div>
+
+          <div class="bg-slate-50 p-3 rounded-lg border border-slate-200 space-y-2">
+            <input type="hidden" id="editRuleId" value="" />
+            <div class="grid grid-cols-2 gap-2">
+              <select id="ruleTargetTab" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                <option value="1. Challan Entry">1. Challan Entry</option>
+                <option value="2. Physical Dumping">2. Physical Dumping</option>
+                <option value="3. Weight & QC">3. Weight &amp; QC</option>
+                <option value="Global">All Tabs (Global)</option>
+              </select>
+              <select id="ruleEnforcement" class="border border-slate-300 rounded-lg px-2 py-1.5 text-xs bg-white">
+                <option value="Mandatory">Mandatory Check</option>
+                <option value="Warning">Warning Banner</option>
+              </select>
+            </div>
+            <div class="flex gap-2">
+              <input type="text" id="ruleDescriptionInput" placeholder="e.g. Verify Challan Photo before dumping"
+                class="flex-1 border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs" />
+              <button type="button" onclick="saveTabRule()" id="saveRuleBtn" class="bg-blue-700 hover:bg-blue-800 text-white text-xs font-semibold px-3 py-1.5 rounded-lg whitespace-nowrap">
+                Save Rule
+              </button>
+            </div>
+          </div>
+
+          <ul id="tabRulesList" class="divide-y divide-slate-100 max-h-64 overflow-y-auto text-xs"></ul>
+        </div>
+
+      </div>
+    </section>
+
+  </main>
+
+  <!-- Image Modal for Viewing Challan Photos -->
+  <div id="photoModal" class="hidden fixed inset-0 bg-black/75 z-50 flex items-center justify-center p-4" onclick="this.classList.add('hidden')">
+    <div class="bg-white rounded-xl max-w-2xl w-full p-3 space-y-2" onclick="event.stopPropagation()">
+      <div class="flex justify-between items-center border-b pb-2">
+        <span id="modalPhotoTitle" class="text-xs font-bold text-slate-800">Challan Photo</span>
+        <button type="button" onclick="document.getElementById('photoModal').classList.add('hidden')" class="text-xs bg-slate-200 px-2 py-1 rounded">Close</button>
+      </div>
+      <img id="modalPhotoImg" src="" class="max-h-[75vh] mx-auto rounded" />
+    </div>
+  </div>
+
+  <!-- ==================== FIREBASE & 3-STAGE WORKFLOW LOGIC ==================== -->
+  <script type="module">
+    import { initializeApp } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-app.js";
+    import {
+      getFirestore, collection, doc, setDoc, addDoc, updateDoc, deleteDoc,
+      onSnapshot, query, orderBy
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-firestore.js";
+    import {
+      getStorage, ref, uploadBytes, getDownloadURL
+    } from "https://www.gstatic.com/firebasejs/10.12.2/firebase-storage.js";
+
+    // =========================================================================
+    // PASTE YOUR FIREBASE WEB APP CONFIG KEYS BELOW
+    // =========================================================================
+    const CUSTOM_FIREBASE_CONFIG = {
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
+    };
+
+    window.appState = {
+      useFirebase: false,
+      db: null,
+      storage: null,
+      entries: [],
+      riceMills: ["Shree Ganesh Rice Mill", "Maa Vindhyavasini Agro", "Balaji Modern Rice Mill"],
+      agencies: ["FCI", "UPSWC", "PCF", "UPSS", "Nafed"],
+      tabRules: [
+        { id: "r1", tab: "1. Challan Entry", type: "Mandatory", text: "Capture Lot No., Challan Bags, Agency, Rice Mill & Challan Photo at gate", active: true },
+        { id: "r2", tab: "2. Physical Dumping", type: "Mandatory", text: "Enter Dumping Date, Stack Number & Gunny Crop counts after physical check", active: true },
+        { id: "r3", tab: "3. Weight & QC", type: "Mandatory", text: "Enter Final Weight, Analysis Date, Moisture % and Result to complete lot", active: true }
+      ],
+      editingMaster: { key: null, index: null },
+      confirmingDeleteMaster: { key: null, index: null },
+      confirmingDeleteRuleId: null,
+      confirmingDeleteEntryId: null,
+      selectedPhotoFile: null,
+      existingPhotoUrl: "",
+      feSelectedPhotoFile: null,
+      feExistingPhotoUrl: ""
+    };
+
+    window.showToast = function(msg, type = "success") {
+      const wrap = document.getElementById("statusToast");
+      const box = document.getElementById("statusToastBox");
+      document.getElementById("statusToastMsg").textContent = msg;
+      if (type === "error") {
+        box.className = "p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-3 bg-red-50 border-red-300 text-red-900";
+      } else if (type === "warning") {
+        box.className = "p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-3 bg-amber-50 border-amber-300 text-amber-900";
+      } else {
+        box.className = "p-3 rounded-lg border text-xs font-medium flex items-center justify-between gap-3 bg-emerald-50 border-emerald-300 text-emerald-900";
+      }
+      wrap.classList.remove("hidden");
+    };
+
+    const isFirebaseConfigured = CUSTOM_FIREBASE_CONFIG.apiKey && !CUSTOM_FIREBASE_CONFIG.apiKey.startsWith("PASTE_");
+
+    async function initApp() {
+      if (isFirebaseConfigured) {
+        try {
+          const app = initializeApp(CUSTOM_FIREBASE_CONFIG);
+          window.appState.db = getFirestore(app);
+          window.appState.storage = getStorage(app);
+          window.appState.useFirebase = true;
+
+          const badge = document.getElementById("syncStatusBadge");
+          badge.className = "inline-flex items-center gap-1.5 text-xs px-2.5 py-1 rounded-full bg-emerald-500/20 text-emerald-200 border border-emerald-400/40";
+          badge.innerHTML = `<span class="w-2 h-2 rounded-full bg-emerald-400"></span> Live Firebase Sync Active`;
+
+          startFirestoreListeners();
+        } catch (err) {
+          showToast("Firebase init error: " + err.message, "error");
+          loadLocalFallback();
+        }
+      } else {
+        loadLocalFallback();
+      }
+      lucide.createIcons();
+    }
+
+    function loadLocalFallback() {
+      try {
+        const saved = localStorage.getItem("kms_2026_27_3stage_state");
+        if (saved) {
+          const parsed = JSON.parse(saved);
+          window.appState.entries = parsed.entries || [];
+          window.appState.riceMills = parsed.riceMills || window.appState.riceMills;
+          window.appState.agencies = parsed.agencies || window.appState.agencies;
+          window.appState.tabRules = parsed.tabRules || window.appState.tabRules;
+        }
+      } catch (e) {}
+      refreshAllUI();
+    }
+
+    function persistLocalFallback() {
+      try {
+        localStorage.setItem("kms_2026_27_3stage_state", JSON.stringify({
+          entries: window.appState.entries,
+          riceMills: window.appState.riceMills,
+          agencies: window.appState.agencies,
+          tabRules: window.appState.tabRules
+        }));
+      } catch (e) {}
+      refreshAllUI();
+    }
+
+    function startFirestoreListeners() {
+      const db = window.appState.db;
+
+      onSnapshot(
+        query(collection(db, "kms_2026_27_entries"), orderBy("createdAt", "desc")),
+        (snap) => {
+          window.appState.entries = snap.docs.map(d => ({ id: d.id, ...d.data() }));
+          refreshAllUI();
+        },
+        (err) => showToast("Firestore Read Error: " + err.message, "error")
+      );
+
+      onSnapshot(
+        doc(db, "kms_2026_27_config", "masters_and_rules"),
+        async (docSnap) => {
+          if (docSnap.exists()) {
+            const data = docSnap.data();
+            if (Array.isArray(data.riceMills)) window.appState.riceMills = data.riceMills;
+            if (Array.isArray(data.agencies)) window.appState.agencies = data.agencies;
+            if (Array.isArray(data.tabRules)) window.appState.tabRules = data.tabRules;
+            refreshAllUI();
+          } else {
+            try {
+              await setDoc(doc(db, "kms_2026_27_config", "masters_and_rules"), {
+                riceMills: window.appState.riceMills,
+                agencies: window.appState.agencies,
+                tabRules: window.appState.tabRules
+              });
+            } catch (e) {
+              showToast("Firestore Config Seed Error: " + e.message, "error");
+            }
+          }
+        },
+        (err) => showToast("Firestore Masters Error: " + err.message, "error")
+      );
+    }
+
+    async function syncConfigToCloud(successMessage = "Saved.") {
+      refreshAllUI();
+      if (window.appState.useFirebase) {
+        try {
+          await setDoc(doc(window.appState.db, "kms_2026_27_config", "masters_and_rules"), {
+            riceMills: window.appState.riceMills,
+            agencies: window.appState.agencies,
+            tabRules: window.appState.tabRules
+          }, { merge: true });
+          showToast(successMessage, "success");
+        } catch (err) {
+          showToast("Firebase Write Error: " + err.message, "error");
+        }
+      } else {
+        persistLocalFallback();
+        showToast(successMessage + " (Local Mode)", "success");
+      }
+    }
+
+    // ==================== TAB NAVIGATION ====================
+    window.switchTab = function(tabName) {
+      ["stage1", "stage2", "stage3", "register", "masters"].forEach(t => {
+        document.getElementById(`view-${t}`).classList.toggle("hidden", t !== tabName);
+        document.getElementById(`tab-${t}`).classList.toggle("tab-active", t === tabName);
+      });
+      lucide.createIcons();
+    };
+
+    // ==================== STAGE 1: CHALLAN ENTRY ====================
+    window.checkDuplicateLot = function(lotVal) {
+      const clean = lotVal.trim().toUpperCase();
+      const editingId = document.getElementById("editingDocId").value;
+      const alertBox = document.getElementById("duplicateLotAlert");
+
+      if (!clean) {
+        alertBox.classList.add("hidden");
+        return;
+      }
+
+      const match = window.appState.entries.find(e => (e.lotNumber || "").toUpperCase() === clean && e.id !== editingId);
+      if (match) {
+        document.getElementById("dupLotNumberDisplay").textContent = match.lotNumber;
+        document.getElementById("dupLotSummary").textContent =
+          `Stage: ${match.stage || 'Stage 1'} | Mill: ${match.riceMill} | Agency: ${match.agency} | Challan Bags: ${match.challanBags || 0}`;
+        document.getElementById("loadDuplicateBtn").onclick = () => openFullLotEditor(match.id);
+        alertBox.classList.remove("hidden");
+      } else {
+        alertBox.classList.add("hidden");
+      }
+    };
+
+    window.previewChallanPhoto = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      window.appState.selectedPhotoFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("photoPreviewImg").src = e.target.result;
+        document.getElementById("photoPreviewWrap").classList.remove("hidden");
+        document.getElementById("photoStatusText").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    async function uploadPhotoFile(file, existingUrl, fallbackPreviewId, lotNumber) {
+      if (!file) return existingUrl || "";
+      if (window.appState.useFirebase && window.appState.storage) {
+        const storageRef = ref(window.appState.storage, `challans_kms_2026_27/${lotNumber}_${Date.now()}_${file.name}`);
+        await uploadBytes(storageRef, file);
+        return await getDownloadURL(storageRef);
+      } else {
+        return document.getElementById(fallbackPreviewId).src || "";
+      }
+    }
+
+    document.getElementById("stage1Form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveStage1Btn");
+      btn.disabled = true;
+      btn.textContent = "Saving Challan...";
+
+      try {
+        const lotNumber = document.getElementById("lotNumber").value.trim().toUpperCase();
+        const photoUrl = await uploadPhotoFile(
+          window.appState.selectedPhotoFile,
+          window.appState.existingPhotoUrl,
+          "photoPreviewImg",
+          lotNumber
+        );
+        const editingId = document.getElementById("editingDocId").value;
+
+        const payload = {
+          lotNumber,
+          challanBags: parseInt(document.getElementById("challanBags").value || "0", 10),
+          truckNumber: document.getElementById("truckNumber").value.trim().toUpperCase(),
+          agency: document.getElementById("agencySelect").value,
+          riceMill: document.getElementById("riceMillSelect").value,
+          challanPhotoUrl: photoUrl,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (!editingId) {
+          payload.stage = "Pending Dumping";
+          payload.createdAt = new Date().toISOString();
+          payload.dumpingDate = "";
+          payload.stackNumber = "";
+          payload.gunnyBreakdown = {};
+          payload.totalDumpedBags = 0;
+          payload.finalWeight = "";
+          payload.analysisDate = "";
+          payload.moistureContent = "";
+          payload.qcResult = "";
+        }
+
+        if (window.appState.useFirebase) {
+          if (editingId) {
+            await updateDoc(doc(window.appState.db, "kms_2026_27_entries", editingId), payload);
+          } else {
+            await addDoc(collection(window.appState.db, "kms_2026_27_entries"), payload);
+          }
+        } else {
+          if (editingId) {
+            const idx = window.appState.entries.findIndex(x => x.id === editingId);
+            if (idx > -1) Object.assign(window.appState.entries[idx], payload);
+          } else {
+            window.appState.entries.unshift({ id: "local_" + Date.now(), ...payload });
+          }
+          persistLocalFallback();
+        }
+
+        resetStage1Form();
+        showToast(`Challan for Lot ${lotNumber} saved! Proceed to Tab 2 (Pending Dumping) after physical check.`, "success");
+      } catch (err) {
+        showToast("Error saving Stage 1 Challan: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="arrow-right-circle" class="w-4 h-4"></i> Save Challan &amp; Send to Physical Dumping`;
+        lucide.createIcons();
+      }
+    });
+
+    window.loadStage1ForEdit = function(id) {
+      const item = window.appState.entries.find(e => e.id === id);
+      if (!item) return;
+
+      switchTab("stage1");
+      document.getElementById("editingDocId").value = item.id;
+      document.getElementById("stage1Heading").textContent = `Editing Challan Details: ${item.lotNumber}`;
+      document.getElementById("lotNumber").value = item.lotNumber;
+      document.getElementById("challanBags").value = item.challanBags || "";
+      document.getElementById("truckNumber").value = item.truckNumber || "";
+      document.getElementById("agencySelect").value = item.agency;
+      document.getElementById("riceMillSelect").value = item.riceMill;
+
+      window.appState.selectedPhotoFile = null;
+      window.appState.existingPhotoUrl = item.challanPhotoUrl || "";
+      if (item.challanPhotoUrl) {
+        document.getElementById("photoPreviewImg").src = item.challanPhotoUrl;
+        document.getElementById("photoPreviewWrap").classList.remove("hidden");
+        document.getElementById("photoStatusText").textContent = "Existing Challan Photo attached";
+      } else {
+        document.getElementById("photoPreviewWrap").classList.add("hidden");
+      }
+      document.getElementById("duplicateLotAlert").classList.add("hidden");
+    };
+
+    window.resetStage1Form = function() {
+      document.getElementById("stage1Form").reset();
+      document.getElementById("editingDocId").value = "";
+      document.getElementById("stage1Heading").textContent = "Challan Arrival Entry";
+      document.getElementById("duplicateLotAlert").classList.add("hidden");
+      document.getElementById("photoPreviewWrap").classList.add("hidden");
+      window.appState.selectedPhotoFile = null;
+      window.appState.existingPhotoUrl = "";
+    };
+
+    // ==================== STAGE 2: PHYSICAL DUMPING ====================
+    window.openStage2Form = function(id) {
+      const item = window.appState.entries.find(e => e.id === id);
+      if (!item) return;
+
+      document.getElementById("s2DocId").value = item.id;
+      document.getElementById("s2LotTitle").textContent = item.lotNumber;
+      document.getElementById("s2LotMeta").textContent =
+        `Agency: ${item.agency} | Rice Mill: ${item.riceMill} | Truck: ${item.truckNumber || '-'} | Challan Bags: ${item.challanBags || 0}`;
+      document.getElementById("s2ChallanBagsRef").textContent = item.challanBags || 0;
+      document.getElementById("s2DumpingDate").value = item.dumpingDate || new Date().toISOString().split("T")[0];
+      document.getElementById("s2StackNumber").value = item.stackNumber || "";
+
+      const breakdown = item.gunnyBreakdown || {};
+      document.querySelectorAll(".gunny-crop-cb").forEach(cb => {
+        cb.checked = Object.prototype.hasOwnProperty.call(breakdown, cb.value);
+      });
+      renderGunnyInputs(breakdown);
+
+      document.getElementById("stage2FormCard").classList.remove("hidden");
+      document.getElementById("stage2FormCard").scrollIntoView({ behavior: "smooth" });
+    };
+
+    window.closeStage2Form = function() {
+      document.getElementById("stage2FormCard").classList.add("hidden");
+      document.getElementById("stage2Form").reset();
+      document.getElementById("dynamicGunnyCounts").innerHTML = "";
+    };
+
+    window.renderGunnyInputs = function(prefillMap = {}) {
+      const container = document.getElementById("dynamicGunnyCounts");
+      const checked = Array.from(document.querySelectorAll(".gunny-crop-cb:checked")).map(cb => cb.value);
+
+      const currentValues = {};
+      container.querySelectorAll("input[data-crop]").forEach(inp => {
+        currentValues[inp.dataset.crop] = inp.value;
+      });
+
+      container.innerHTML = "";
+      checked.forEach(crop => {
+        const val = prefillMap[crop] !== undefined ? prefillMap[crop] : (currentValues[crop] || "");
+        const div = document.createElement("div");
+        div.className = "bg-white p-2.5 rounded-lg border border-blue-200 shadow-xs";
+        div.innerHTML = `
+          <label class="block text-[11px] font-bold text-blue-900 mb-1">${crop} Bags *</label>
+          <input type="number" min="1" required data-crop="${crop}" value="${val}" oninput="updateTotalBags()"
+            placeholder="Bags" class="w-full border border-slate-300 rounded px-2.5 py-1.5 text-xs font-semibold focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        `;
+        container.appendChild(div);
+      });
+      updateTotalBags();
+    };
+
+    window.updateTotalBags = function() {
+      let total = 0;
+      document.querySelectorAll("#dynamicGunnyCounts input[data-crop]").forEach(inp => {
+        total += parseInt(inp.value || "0", 10);
+      });
+      document.getElementById("s2TotalBagsBadge").textContent = total;
+    };
+
+    document.getElementById("stage2Form").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const docId = document.getElementById("s2DocId").value;
+      const checkedCrops = Array.from(document.querySelectorAll(".gunny-crop-cb:checked"));
+      if (checkedCrops.length === 0) {
+        showToast("Please select at least one Gunny Crop and enter its bag count.", "warning");
+        return;
+      }
+
+      const gunnyBreakdown = {};
+      let totalDumpedBags = 0;
+      document.querySelectorAll("#dynamicGunnyCounts input[data-crop]").forEach(inp => {
+        const count = parseInt(inp.value || "0", 10);
+        gunnyBreakdown[inp.dataset.crop] = count;
+        totalDumpedBags += count;
+      });
+
+      const updates = {
+        dumpingDate: document.getElementById("s2DumpingDate").value,
+        stackNumber: document.getElementById("s2StackNumber").value.trim().toUpperCase(),
+        gunnyBreakdown,
+        totalDumpedBags,
+        stage: "Pending QC & Weight",
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        if (window.appState.useFirebase) {
+          await updateDoc(doc(window.appState.db, "kms_2026_27_entries", docId), updates);
+        } else {
+          const idx = window.appState.entries.findIndex(x => x.id === docId);
+          if (idx > -1) Object.assign(window.appState.entries[idx], updates);
+          persistLocalFallback();
+        }
+        closeStage2Form();
+        showToast("Physical dumping recorded! Lot moved to Stage 3 (Final Weight & QC Analysis).", "success");
+      } catch (err) {
+        showToast("Error saving Stage 2 Dumping details: " + err.message, "error");
+      }
+    });
+
+    // ==================== STAGE 3: FINAL WEIGHT & QC ANALYSIS ====================
+    window.finalizeStage3 = async function(id) {
+      const wtVal = document.getElementById(`s3_wt_${id}`).value.trim();
+      const dateVal = document.getElementById(`s3_date_${id}`).value;
+      const moistVal = document.getElementById(`s3_moist_${id}`).value.trim();
+      const resVal = document.getElementById(`s3_res_${id}`).value;
+
+      if (!wtVal || !dateVal || !moistVal || !resVal) {
+        showToast("Please fill Final Weight, Analysis Date, Moisture %, and Result before finalizing.", "warning");
+        return;
+      }
+
+      const updates = {
+        finalWeight: parseFloat(wtVal),
+        analysisDate: dateVal,
+        moistureContent: parseFloat(moistVal),
+        qcResult: resVal,
+        stage: "Completed",
+        updatedAt: new Date().toISOString()
+      };
+
+      try {
+        if (window.appState.useFirebase) {
+          await updateDoc(doc(window.appState.db, "kms_2026_27_entries", id), updates);
+        } else {
+          const idx = window.appState.entries.findIndex(x => x.id === id);
+          if (idx > -1) Object.assign(window.appState.entries[idx], updates);
+          persistLocalFallback();
+        }
+        showToast(`Lot finalized (${resVal})! Full entry is now in Complete Register.`, "success");
+      } catch (err) {
+        showToast("Error finalizing Stage 3: " + err.message, "error");
+      }
+    };
+
+    // ==================== UNIFIED FULL-LOT EDITOR (ALL 3 STAGES IN COMPLETE REGISTER) ====================
+    window.openFullLotEditor = function(id) {
+      const item = window.appState.entries.find(e => e.id === id);
+      if (!item) return;
+
+      switchTab("register");
+      document.getElementById("feDocId").value = item.id;
+      document.getElementById("feLotTitle").textContent = item.lotNumber;
+
+      // Stage 1 fields
+      document.getElementById("feLotNumber").value = item.lotNumber || "";
+      document.getElementById("feChallanBags").value = item.challanBags || "";
+      document.getElementById("feAgency").value = item.agency || "";
+      document.getElementById("feRiceMill").value = item.riceMill || "";
+      document.getElementById("feTruckNumber").value = item.truckNumber || "";
+
+      window.appState.feSelectedPhotoFile = null;
+      window.appState.feExistingPhotoUrl = item.challanPhotoUrl || "";
+      document.getElementById("fePhotoInput").value = "";
+      if (item.challanPhotoUrl) {
+        document.getElementById("fePhotoPreviewImg").src = item.challanPhotoUrl;
+        document.getElementById("fePhotoPreviewWrap").classList.remove("hidden");
+        document.getElementById("fePhotoStatus").textContent = "Existing photo attached";
+      } else {
+        document.getElementById("fePhotoPreviewWrap").classList.add("hidden");
+      }
+
+      // Stage 2 fields
+      document.getElementById("feDumpingDate").value = item.dumpingDate || "";
+      document.getElementById("feStackNumber").value = item.stackNumber || "";
+      const breakdown = item.gunnyBreakdown || {};
+      document.querySelectorAll(".fe-gunny-cb").forEach(cb => {
+        cb.checked = Object.prototype.hasOwnProperty.call(breakdown, cb.value);
+      });
+      renderFullEditGunnyInputs(breakdown);
+
+      // Stage 3 fields
+      document.getElementById("feFinalWeight").value = item.finalWeight !== undefined && item.finalWeight !== "" ? item.finalWeight : "";
+      document.getElementById("feAnalysisDate").value = item.analysisDate || "";
+      document.getElementById("feMoisture").value = item.moistureContent !== undefined && item.moistureContent !== "" ? item.moistureContent : "";
+      document.getElementById("feQcResult").value = item.qcResult || "";
+      document.getElementById("feStage").value = item.stage || "Pending Dumping";
+
+      document.getElementById("fullEditCard").classList.remove("hidden");
+      document.getElementById("fullEditCard").scrollIntoView({ behavior: "smooth" });
+      lucide.createIcons();
+    };
+
+    window.closeFullEditCard = function() {
+      document.getElementById("fullEditCard").classList.add("hidden");
+      document.getElementById("fullEditForm").reset();
+      document.getElementById("feDynamicGunnyCounts").innerHTML = "";
+    };
+
+    window.previewFullEditPhoto = function(event) {
+      const file = event.target.files[0];
+      if (!file) return;
+      window.appState.feSelectedPhotoFile = file;
+      const reader = new FileReader();
+      reader.onload = (e) => {
+        document.getElementById("fePhotoPreviewImg").src = e.target.result;
+        document.getElementById("fePhotoPreviewWrap").classList.remove("hidden");
+        document.getElementById("fePhotoStatus").textContent = file.name;
+      };
+      reader.readAsDataURL(file);
+    };
+
+    window.renderFullEditGunnyInputs = function(prefillMap = {}) {
+      const container = document.getElementById("feDynamicGunnyCounts");
+      const checked = Array.from(document.querySelectorAll(".fe-gunny-cb:checked")).map(cb => cb.value);
+
+      const currentValues = {};
+      container.querySelectorAll("input[data-crop]").forEach(inp => {
+        currentValues[inp.dataset.crop] = inp.value;
+      });
+
+      container.innerHTML = "";
+      checked.forEach(crop => {
+        const val = prefillMap[crop] !== undefined ? prefillMap[crop] : (currentValues[crop] || "");
+        const div = document.createElement("div");
+        div.className = "bg-white p-2 rounded-lg border border-amber-300";
+        div.innerHTML = `
+          <label class="block text-[11px] font-bold text-slate-800 mb-1">${crop} Bags *</label>
+          <input type="number" min="1" required data-crop="${crop}" value="${val}" oninput="updateFullEditTotalBags()"
+            placeholder="Bags" class="w-full border border-slate-300 rounded px-2 py-1 text-xs font-semibold" />
+        `;
+        container.appendChild(div);
+      });
+      updateFullEditTotalBags();
+    };
+
+    window.updateFullEditTotalBags = function() {
+      let total = 0;
+      document.querySelectorAll("#feDynamicGunnyCounts input[data-crop]").forEach(inp => {
+        total += parseInt(inp.value || "0", 10);
+      });
+      document.getElementById("feTotalBagsBadge").textContent = total;
+    };
+
+    document.getElementById("fullEditForm").addEventListener("submit", async (e) => {
+      e.preventDefault();
+      const btn = document.getElementById("saveFullEditBtn");
+      btn.disabled = true;
+      btn.textContent = "Saving Changes...";
+
+      try {
+        const docId = document.getElementById("feDocId").value;
+        const lotNumber = document.getElementById("feLotNumber").value.trim().toUpperCase();
+        const photoUrl = await uploadPhotoFile(
+          window.appState.feSelectedPhotoFile,
+          window.appState.feExistingPhotoUrl,
+          "fePhotoPreviewImg",
+          lotNumber
+        );
+
+        const gunnyBreakdown = {};
+        let totalDumpedBags = 0;
+        document.querySelectorAll("#feDynamicGunnyCounts input[data-crop]").forEach(inp => {
+          const count = parseInt(inp.value || "0", 10);
+          gunnyBreakdown[inp.dataset.crop] = count;
+          totalDumpedBags += count;
         });
 
-        // Toggle Promotion UI
-        function togglePromotionInputs() {
-            const hasPromo = document.getElementById('has-promotion').checked;
-            const panel = document.getElementById('promotion-details-panel');
-            if (hasPromo) {
-                panel.classList.remove('hidden');
-            } else {
-                panel.classList.add('hidden');
-            }
-            calculatePLI();
+        const rawFinalWt = document.getElementById("feFinalWeight").value.trim();
+        const rawMoisture = document.getElementById("feMoisture").value.trim();
+
+        const updates = {
+          // Stage 1
+          lotNumber,
+          challanBags: parseInt(document.getElementById("feChallanBags").value || "0", 10),
+          agency: document.getElementById("feAgency").value,
+          riceMill: document.getElementById("feRiceMill").value,
+          truckNumber: document.getElementById("feTruckNumber").value.trim().toUpperCase(),
+          challanPhotoUrl: photoUrl,
+          // Stage 2
+          dumpingDate: document.getElementById("feDumpingDate").value,
+          stackNumber: document.getElementById("feStackNumber").value.trim().toUpperCase(),
+          gunnyBreakdown,
+          totalDumpedBags,
+          // Stage 3
+          finalWeight: rawFinalWt !== "" ? parseFloat(rawFinalWt) : "",
+          analysisDate: document.getElementById("feAnalysisDate").value,
+          moistureContent: rawMoisture !== "" ? parseFloat(rawMoisture) : "",
+          qcResult: document.getElementById("feQcResult").value,
+          stage: document.getElementById("feStage").value,
+          updatedAt: new Date().toISOString()
+        };
+
+        if (window.appState.useFirebase) {
+          await updateDoc(doc(window.appState.db, "kms_2026_27_entries", docId), updates);
+        } else {
+          const idx = window.appState.entries.findIndex(x => x.id === docId);
+          if (idx > -1) Object.assign(window.appState.entries[idx], updates);
+          persistLocalFallback();
         }
 
-        // Handle category change input visibility
-        function handleCategoryChange() {
-            const category = document.getElementById('emp-category').value;
-            const catDesc = document.getElementById('cat-desc');
-            const catInputs = document.getElementById('cat1_4-inputs');
-            const deptInputs = document.getElementById('dept-inputs');
-            const dpsInputs = document.getElementById('dps-inputs');
-            const portCheck = document.getElementById('port-check-group');
+        closeFullEditCard();
+        showToast(`All changes saved for Lot ${lotNumber}.`, "success");
+      } catch (err) {
+        showToast("Error updating lot: " + err.message, "error");
+      } finally {
+        btn.disabled = false;
+        btn.innerHTML = `<i data-lucide="save" class="w-4 h-4"></i> Save All Changes`;
+        lucide.createIcons();
+      }
+    });
 
-            catInputs.classList.add('hidden');
-            deptInputs.classList.add('hidden');
-            dpsInputs.classList.add('hidden');
-            portCheck.classList.add('hidden');
+    // Two-Click Inline Entry Delete
+    window.requestDeleteEntry = function(id) {
+      window.appState.confirmingDeleteEntryId = id;
+      renderTables();
+    };
+    window.cancelDeleteEntry = function() {
+      window.appState.confirmingDeleteEntryId = null;
+      renderTables();
+    };
+    window.confirmDeleteEntry = async function(id) {
+      window.appState.confirmingDeleteEntryId = null;
+      try {
+        if (window.appState.useFirebase) {
+          await deleteDoc(doc(window.appState.db, "kms_2026_27_entries", id));
+        } else {
+          window.appState.entries = window.appState.entries.filter(e => e.id !== id);
+          persistLocalFallback();
+        }
+        showToast("Record deleted.", "success");
+      } catch (err) {
+        showToast("Delete failed: " + err.message, "error");
+      }
+    };
 
-            if (category === 'cat1_4') {
-                catInputs.classList.remove('hidden');
-                catDesc.innerText = "Eligibility: 2% of revised Basic Pay. Max Cap: ₹37,800.";
-            } else if (category === 'dept_labour') {
-                deptInputs.classList.remove('hidden');
-                portCheck.classList.remove('hidden');
-                catDesc.innerText = "Eligibility: 15% of min(Basic + IDA, ₹21,000) × 12 months. Max Cap: ₹37,800.";
-            } else if (category === 'dps_labour') {
-                dpsInputs.classList.remove('hidden');
-                portCheck.classList.remove('hidden');
-                catDesc.innerText = "Eligibility: 15% of min(Piece-rate + ₹50/day IR, ₹21,000) × 12 months. Max Cap: ₹37,800.";
-            }
-            calculatePLI();
+    // ==================== INLINE MASTER DATA ADD / EDIT / DELETE ====================
+    window.addMasterItem = async function(key, inputId) {
+      const inp = document.getElementById(inputId);
+      const val = inp.value.trim();
+      if (!val) return;
+      if (!window.appState[key].includes(val)) {
+        window.appState[key].push(val);
+        inp.value = "";
+        await syncConfigToCloud(`Added "${val}".`);
+      } else {
+        showToast(`"${val}" already exists.`, "warning");
+      }
+    };
+
+    window.startEditMaster = function(key, index) {
+      window.appState.editingMaster = { key, index };
+      window.appState.confirmingDeleteMaster = { key: null, index: null };
+      renderDropdownsAndMasters();
+      const inp = document.getElementById(`edit_master_inp_${key}_${index}`);
+      if (inp) inp.focus();
+    };
+    window.cancelEditMaster = function() {
+      window.appState.editingMaster = { key: null, index: null };
+      renderDropdownsAndMasters();
+    };
+    window.saveEditMaster = async function(key, index) {
+      const inp = document.getElementById(`edit_master_inp_${key}_${index}`);
+      const updated = inp ? inp.value.trim() : "";
+      if (!updated) return;
+      window.appState[key][index] = updated;
+      window.appState.editingMaster = { key: null, index: null };
+      await syncConfigToCloud(`Updated to "${updated}".`);
+    };
+
+    window.requestDeleteMaster = function(key, index) {
+      window.appState.confirmingDeleteMaster = { key, index };
+      window.appState.editingMaster = { key: null, index: null };
+      renderDropdownsAndMasters();
+    };
+    window.cancelDeleteMaster = function() {
+      window.appState.confirmingDeleteMaster = { key: null, index: null };
+      renderDropdownsAndMasters();
+    };
+    window.confirmDeleteMaster = async function(key, index) {
+      const removed = window.appState[key][index];
+      window.appState[key].splice(index, 1);
+      window.appState.confirmingDeleteMaster = { key: null, index: null };
+      await syncConfigToCloud(`Removed "${removed}".`);
+    };
+
+    // ==================== TAB RULES CRUD ====================
+    window.saveTabRule = async function() {
+      const editId = document.getElementById("editRuleId").value;
+      const tab = document.getElementById("ruleTargetTab").value;
+      const type = document.getElementById("ruleEnforcement").value;
+      const text = document.getElementById("ruleDescriptionInput").value.trim();
+      if (!text) return;
+
+      if (editId) {
+        const idx = window.appState.tabRules.findIndex(r => r.id === editId);
+        if (idx > -1) window.appState.tabRules[idx] = { ...window.appState.tabRules[idx], tab, type, text };
+      } else {
+        window.appState.tabRules.push({ id: "rule_" + Date.now(), tab, type, text, active: true });
+      }
+      document.getElementById("editRuleId").value = "";
+      document.getElementById("ruleDescriptionInput").value = "";
+      document.getElementById("saveRuleBtn").textContent = "Save Rule";
+      await syncConfigToCloud("Rule saved.");
+    };
+
+    window.editTabRule = function(id) {
+      const rule = window.appState.tabRules.find(r => r.id === id);
+      if (!rule) return;
+      document.getElementById("editRuleId").value = rule.id;
+      document.getElementById("ruleTargetTab").value = rule.tab;
+      document.getElementById("ruleEnforcement").value = rule.type;
+      document.getElementById("ruleDescriptionInput").value = rule.text;
+      document.getElementById("saveRuleBtn").textContent = "Update Rule";
+    };
+
+    window.toggleTabRule = async function(id) {
+      const idx = window.appState.tabRules.findIndex(r => r.id === id);
+      if (idx > -1) {
+        window.appState.tabRules[idx].active = !window.appState.tabRules[idx].active;
+        await syncConfigToCloud("Rule updated.");
+      }
+    };
+
+    window.requestDeleteRule = function(id) {
+      window.appState.confirmingDeleteRuleId = id;
+      renderDropdownsAndMasters();
+    };
+    window.cancelDeleteRule = function() {
+      window.appState.confirmingDeleteRuleId = null;
+      renderDropdownsAndMasters();
+    };
+    window.confirmDeleteRule = async function(id) {
+      window.appState.tabRules = window.appState.tabRules.filter(r => r.id !== id);
+      window.appState.confirmingDeleteRuleId = null;
+      await syncConfigToCloud("Rule deleted.");
+    };
+
+    // ==================== RENDER UI ====================
+    function refreshAllUI() {
+      renderDropdownsAndMasters();
+      renderTables();
+    }
+
+    function renderMasterRow(key, item, index) {
+      const isEditing = window.appState.editingMaster.key === key && window.appState.editingMaster.index === index;
+      const isConfirmingDel = window.appState.confirmingDeleteMaster.key === key && window.appState.confirmingDeleteMaster.index === index;
+
+      if (isEditing) {
+        return `
+          <li class="py-2 flex items-center gap-1.5 bg-blue-50 px-2 rounded">
+            <input type="text" id="edit_master_inp_${key}_${index}" value="${item.replace(/"/g, '&quot;')}"
+              class="flex-1 border border-blue-400 rounded px-2 py-1 text-xs font-medium bg-white" />
+            <button type="button" onclick="saveEditMaster('${key}', ${index})" class="bg-blue-700 text-white px-2 py-1 rounded text-[11px] font-semibold">Save</button>
+            <button type="button" onclick="cancelEditMaster()" class="bg-slate-200 text-slate-700 px-2 py-1 rounded text-[11px]">Cancel</button>
+          </li>
+        `;
+      }
+      if (isConfirmingDel) {
+        return `
+          <li class="py-2 flex items-center justify-between gap-2 bg-red-50 px-2 rounded">
+            <span class="font-semibold text-red-800 truncate">Delete "${item}"?</span>
+            <div class="flex gap-1.5 shrink-0">
+              <button type="button" onclick="confirmDeleteMaster('${key}', ${index})" class="bg-red-600 text-white px-2 py-0.5 rounded text-[11px] font-semibold">Yes, Delete</button>
+              <button type="button" onclick="cancelDeleteMaster()" class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-[11px]">No</button>
+            </div>
+          </li>
+        `;
+      }
+      return `
+        <li class="py-2 flex items-center justify-between gap-2">
+          <span class="font-medium text-slate-700">${item}</span>
+          <div class="flex gap-2 shrink-0">
+            <button type="button" onclick="startEditMaster('${key}', ${index})" class="text-blue-600 hover:underline font-medium">Edit</button>
+            <button type="button" onclick="requestDeleteMaster('${key}', ${index})" class="bg-red-50 text-red-600 hover:bg-red-100 px-2 py-0.5 rounded font-semibold">Delete</button>
+          </div>
+        </li>
+      `;
+    }
+
+    function renderDropdownsAndMasters() {
+      const agencyOptions = `<option value="">-- Select Agency --</option>` +
+        window.appState.agencies.map(a => `<option value="${a}">${a}</option>`).join("");
+      const millOptions = `<option value="">-- Select Rice Mill --</option>` +
+        window.appState.riceMills.map(m => `<option value="${m}">${m}</option>`).join("");
+
+      ["agencySelect", "feAgency"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = agencyOptions;
+        el.value = prev;
+      });
+
+      ["riceMillSelect", "feRiceMill"].forEach(id => {
+        const el = document.getElementById(id);
+        if (!el) return;
+        const prev = el.value;
+        el.innerHTML = millOptions;
+        el.value = prev;
+      });
+
+      document.getElementById("millCount").textContent = window.appState.riceMills.length;
+      document.getElementById("riceMillList").innerHTML = window.appState.riceMills
+        .map((m, i) => renderMasterRow("riceMills", m, i)).join("");
+
+      document.getElementById("agencyCount").textContent = window.appState.agencies.length;
+      document.getElementById("agencyList").innerHTML = window.appState.agencies
+        .map((a, i) => renderMasterRow("agencies", a, i)).join("");
+
+      document.getElementById("tabRulesList").innerHTML = window.appState.tabRules.map(r => {
+        const isConfirming = window.appState.confirmingDeleteRuleId === r.id;
+        return `
+          <li class="py-2.5 flex items-start justify-between gap-2 ${r.active ? '' : 'opacity-50'}">
+            <div class="space-y-0.5">
+              <div class="flex items-center gap-1.5">
+                <span class="px-1.5 py-0.5 rounded bg-blue-100 text-blue-800 font-bold text-[10px]">${r.tab}</span>
+                <span class="px-1.5 py-0.5 rounded bg-slate-200 text-slate-700 font-semibold text-[10px]">${r.type}</span>
+              </div>
+              <p class="text-slate-700 font-medium">${r.text}</p>
+            </div>
+            <div class="flex items-center gap-1.5 shrink-0">
+              ${isConfirming ? `
+                <button type="button" onclick="confirmDeleteRule('${r.id}')" class="bg-red-600 text-white px-2 py-0.5 rounded text-[11px] font-semibold">Yes</button>
+                <button type="button" onclick="cancelDeleteRule()" class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-[11px]">No</button>
+              ` : `
+                <button type="button" onclick="toggleTabRule('${r.id}')" class="text-xs px-1.5 py-0.5 rounded border ${r.active ? 'border-emerald-300 text-emerald-700' : 'border-slate-300 text-slate-500'}">
+                  ${r.active ? 'On' : 'Off'}
+                </button>
+                <button type="button" onclick="editTabRule('${r.id}')" class="text-blue-600 hover:underline">Edit</button>
+                <button type="button" onclick="requestDeleteRule('${r.id}')" class="text-red-600 hover:underline">Del</button>
+              `}
+            </div>
+          </li>
+        `;
+      }).join("");
+    }
+
+    window.renderTables = function() {
+      const search = (document.getElementById("registerSearch").value || "").toLowerCase();
+      const todayStr = new Date().toISOString().split("T")[0];
+
+      // Stage 2 Filter: Pending Dumping
+      const stage2List = window.appState.entries.filter(e => (e.stage || "Pending Dumping") === "Pending Dumping");
+      document.getElementById("countStage2").textContent = stage2List.length;
+
+      document.getElementById("stage2TableBody").innerHTML = stage2List.length ? stage2List.map(e => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-3 font-bold text-blue-900">${e.lotNumber}</td>
+          <td class="p-3">${e.agency}</td>
+          <td class="p-3">${e.riceMill}</td>
+          <td class="p-3 font-medium">${e.truckNumber || "-"}</td>
+          <td class="p-3 font-semibold">${e.challanBags || 0} Bags</td>
+          <td class="p-3">
+            ${e.challanPhotoUrl
+              ? `<button type="button" onclick="openPhotoModal('${e.lotNumber}', '${e.challanPhotoUrl}')" class="text-blue-600 underline font-medium">View Photo</button>`
+              : `<span class="text-slate-400">No Photo</span>`}
+          </td>
+          <td class="p-3 whitespace-nowrap space-x-2">
+            <button type="button" onclick="openStage2Form('${e.id}')" class="bg-amber-600 hover:bg-amber-700 text-white px-3 py-1 rounded font-semibold">
+              Record Dumping
+            </button>
+            <button type="button" onclick="loadStage1ForEdit('${e.id}')" class="text-blue-600 hover:underline">Edit Challan</button>
+          </td>
+        </tr>
+      `).join("") : `<tr><td colspan="7" class="p-6 text-center text-slate-400">No lots pending physical dumping.</td></tr>`;
+
+      // Stage 3 Filter: Pending QC & Weight
+      const stage3List = window.appState.entries.filter(e => e.stage === "Pending QC & Weight");
+      document.getElementById("countStage3").textContent = stage3List.length;
+
+      document.getElementById("stage3TableBody").innerHTML = stage3List.length ? stage3List.map(e => {
+        const gunnyStr = Object.entries(e.gunnyBreakdown || {}).map(([k, v]) => `${k}: <b>${v}</b>`).join("<br>");
+        return `
+          <tr class="hover:bg-slate-50 align-top">
+            <td class="p-3 whitespace-nowrap">
+              <div class="font-bold text-blue-900">${e.lotNumber}</div>
+              <div class="text-[11px] text-slate-500">Dumped: ${e.dumpingDate}</div>
+            </td>
+            <td class="p-3">
+              <div class="font-medium">${e.riceMill}</div>
+              <div class="text-[11px] text-slate-500">${e.agency}</div>
+            </td>
+            <td class="p-3 whitespace-nowrap">
+              <div>Truck: <b>${e.truckNumber || "-"}</b></div>
+              <div>Stack: <b>${e.stackNumber || "-"}</b></div>
+            </td>
+            <td class="p-3">${gunnyStr} <div class="text-[11px] text-slate-500">Total: ${e.totalDumpedBags || 0} Bags</div></td>
+            <td class="p-3">
+              <input type="number" step="0.01" id="s3_wt_${e.id}" value="${e.finalWeight || ''}" placeholder="Qtl (e.g. 290.00)"
+                class="w-28 border border-slate-300 rounded px-2 py-1 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+            </td>
+            <td class="p-3">
+              <input type="date" id="s3_date_${e.id}" value="${e.analysisDate || todayStr}"
+                class="border border-slate-300 rounded px-2 py-1 text-xs focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+            </td>
+            <td class="p-3">
+              <div class="flex items-center gap-1">
+                <input type="number" step="0.1" min="0" max="30" id="s3_moist_${e.id}" value="${e.moistureContent || ''}" placeholder="13.8"
+                  class="w-16 border border-slate-300 rounded px-2 py-1 text-xs font-semibold focus:ring-2 focus:ring-purple-500 focus:outline-none" />
+                <span class="font-semibold text-slate-500">%</span>
+              </div>
+            </td>
+            <td class="p-3">
+              <select id="s3_res_${e.id}" class="border border-slate-300 rounded px-2 py-1 text-xs font-semibold bg-white">
+                <option value="Accepted">Accepted</option>
+                <option value="Rejected">Rejected</option>
+              </select>
+            </td>
+            <td class="p-3 whitespace-nowrap space-y-1">
+              <button type="button" onclick="finalizeStage3('${e.id}')" class="block w-full bg-emerald-600 hover:bg-emerald-700 text-white px-3 py-1.5 rounded font-semibold">
+                Submit Final
+              </button>
+              <button type="button" onclick="switchTab('stage2'); openStage2Form('${e.id}')" class="block text-[11px] text-amber-700 hover:underline">
+                Edit Dumping
+              </button>
+            </td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="9" class="p-6 text-center text-slate-400">No lots awaiting Final Weight &amp; QC Analysis.</td></tr>`;
+
+      // Complete Register Table
+      const filtered = window.appState.entries.filter(e =>
+        (e.lotNumber || "").toLowerCase().includes(search) ||
+        (e.riceMill || "").toLowerCase().includes(search) ||
+        (e.agency || "").toLowerCase().includes(search) ||
+        (e.truckNumber || "").toLowerCase().includes(search) ||
+        (e.stackNumber || "").toLowerCase().includes(search)
+      );
+
+      document.getElementById("registerTableBody").innerHTML = filtered.length ? filtered.map(e => {
+        const gunnyStr = Object.entries(e.gunnyBreakdown || {}).map(([k, v]) => `${k}: ${v}`).join(", ");
+        const stage = e.stage || "Pending Dumping";
+        let statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-stage1">1. Pending Dumping</span>`;
+        if (stage === "Pending QC & Weight") {
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold badge-stage2">2. Pending QC &amp; Wt</span>`;
+        } else if (stage === "Completed") {
+          const cls = e.qcResult === "Rejected" ? "badge-rejected" : "badge-accepted";
+          statusBadge = `<span class="px-2 py-0.5 rounded-full text-[11px] font-semibold ${cls}">${e.qcResult || 'Accepted'}</span>`;
         }
 
-        // Toggle Month-wise Breakdown Modal
-        function toggleMonthWiseModal() {
-            const modal = document.getElementById('monthwise-modal');
-            modal.classList.toggle('hidden');
-        }
-
-        // Tab Switcher
-        function switchTab(tab) {
-            currentTab = tab;
-            const btn24 = document.getElementById('tab-btn-2024');
-            const btn25 = document.getElementById('tab-btn-2025');
-            const btnComb = document.getElementById('tab-btn-combined');
-
-            const leaveGroup = document.getElementById('leave-adjustment-group');
-            const advGroup = document.getElementById('advance-received-group');
-            const elig25Group = document.getElementById('eligibility-2025-group');
-            const advanceBreakdownRow = document.getElementById('advance-breakdown-row');
-            const printAdvanceRow = document.getElementById('print-advance-row');
-            const combinedReportContainer = document.getElementById('combined-report-container');
-
-            // Reset tab button styles
-            const defaultBtnClass = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-all duration-200 text-slate-600 hover:text-slate-900";
-            const activeBtnClass = "flex-1 sm:flex-none flex items-center justify-center gap-2 px-4 py-2.5 rounded-lg font-semibold text-xs sm:text-sm transition-all duration-200 bg-white text-fci-navy shadow-sm";
-
-            btn24.className = defaultBtnClass;
-            btn25.className = defaultBtnClass;
-            btnComb.className = defaultBtnClass;
-
-            if (tab === '2024-25') {
-                btn24.className = activeBtnClass;
-                leaveGroup.classList.remove('hidden');
-                advGroup.classList.remove('hidden');
-                elig25Group.classList.add('hidden');
-                advanceBreakdownRow.classList.remove('hidden');
-                if (printAdvanceRow) printAdvanceRow.classList.remove('hidden');
-                combinedReportContainer.classList.add('hidden');
-
-                document.getElementById('summary-pill').innerText = "Final PLI FY 2024-25";
-                document.getElementById('summary-pill').className = "text-xs font-semibold px-2.5 py-1 rounded bg-emerald-400 text-slate-900 uppercase tracking-wide";
-                document.getElementById('result-title').innerText = "Net Payable / Recoverable";
-                document.getElementById('result-subtitle').innerText = "After pro-rata months, leave deduction, max cap ₹37,800 and advance adjustment";
-                document.getElementById('final-label-text').innerText = "Balance Payment Released Now";
-                document.getElementById('final-note-text').innerText = "Final settlement after adjusting Oct 2025 advance";
-                document.getElementById('print-scheme-title').innerText = "Final PLI for FY 2024-25 (Circular WR-11-2026-07)";
-                document.getElementById('cap-badge').innerText = "Max Cap: ₹37,800";
-            } else if (tab === '2025-26') {
-                btn25.className = activeBtnClass;
-                leaveGroup.classList.add('hidden');
-                advGroup.classList.add('hidden');
-                elig25Group.classList.remove('hidden');
-                advanceBreakdownRow.classList.add('hidden');
-                if (printAdvanceRow) printAdvanceRow.classList.add('hidden');
-                combinedReportContainer.classList.add('hidden');
-
-                document.getElementById('summary-pill').innerText = "PLI Advance FY 2025-26";
-                document.getElementById('summary-pill').className = "text-xs font-semibold px-2.5 py-1 rounded bg-blue-400 text-slate-900 uppercase tracking-wide";
-                document.getElementById('result-title').innerText = "Eligible PLI Advance (2/3rd)";
-                document.getElementById('result-subtitle').innerText = "Advance for employees on rolls as on 01.04.2025 (Subject to Undertaking Annexure-I)";
-                document.getElementById('final-label-text').innerText = "Total PLI Advance Payable";
-                document.getElementById('final-note-text').innerText = "Adjustable against final PLI payment after closure of Final Accounts";
-                document.getElementById('print-scheme-title').innerText = "PLI Advance for FY 2025-26 (Circular WR-11-2026-07)";
-                document.getElementById('cap-badge').innerText = "Max Advance Cap: ₹25,000";
-            } else if (tab === 'combined') {
-                btnComb.className = activeBtnClass;
-                leaveGroup.classList.remove('hidden');
-                advGroup.classList.remove('hidden');
-                elig25Group.classList.remove('hidden');
-                combinedReportContainer.classList.remove('hidden');
-            }
-
-            calculatePLI();
-        }
-
-        // Service Months Slider
-        function updateMonthsSlider(val) {
-            document.getElementById('months-badge').innerText = val + (val == 1 ? " Month" : " Months");
-            calculatePLI();
-        }
-
-        // Toggle Manual Advance Override
-        function toggleAdvanceOverride() {
-            const isManual = document.getElementById('override-advance-toggle').checked;
-            const advInput = document.getElementById('advance-paid');
-            const advBadge = document.getElementById('advance-pct-badge');
-            const advNote = document.getElementById('advance-calc-note');
-
-            if (isManual) {
-                advInput.removeAttribute('readonly');
-                advInput.classList.remove('bg-slate-100', 'border-slate-200', 'cursor-not-allowed', 'text-slate-700');
-                advInput.classList.add('bg-white', 'border-slate-300', 'text-slate-800');
-                advBadge.innerText = "Manual";
-                advBadge.className = "font-bold text-amber-700 bg-amber-50 px-1.5 py-0.5 rounded border border-amber-200";
-                advNote.innerText = "Custom advance entered manually";
-            } else {
-                advInput.setAttribute('readonly', 'true');
-                advInput.classList.remove('bg-white', 'border-slate-300', 'text-slate-800');
-                advInput.classList.add('bg-slate-100', 'border-slate-200', 'cursor-not-allowed', 'text-slate-700');
-                advBadge.innerText = "2/3rd Auto";
-                advBadge.className = "font-bold text-emerald-700 bg-emerald-50 px-1.5 py-0.5 rounded border border-emerald-200";
-                advNote.innerText = "Auto-assumed 2/3rd of eligible PLI as per Circular WR-11-2025-04";
-            }
-            calculatePLI();
-        }
-
-        // Currency Formatter
-        function formatINR(val) {
-            return "₹" + Math.round(val).toLocaleString('en-IN');
-        }
-
-        // Standard FCI increment round: round up to nearest ₹10
-        function roundBasicPay(val) {
-            return Math.round(val / 10) * 10;
-        }
-
-        /**
-         * Comprehensive Month-wise Financial Year Back-Calculation Engine:
-         * Calculates true April-to-March earnings for both:
-         * - FY 2024-25 (April 2024 to March 2025: 9 months of 2024 + 3 months of 2025)
-         * - FY 2025-26 (April 2025 to March 2026: 9 months of 2025 + 3 months of 2026)
-         */
-        function calculateFinancialYearsBasic() {
-            const inputVal = parseFloat(document.getElementById('basic-pay').value) || 0;
-            const incCycle = document.getElementById('increment-cycle').value; // 'july', 'january', 'none'
-            const refType = document.getElementById('input-basic-reference').value; // 'current_2026', 'fy_2025_mid', 'fy_2024_end'
-            const hasPromo = document.getElementById('has-promotion').checked;
-            const promoDate = document.getElementById('promo-month-year').value; // e.g. '2024-10'
-            const promoRate = (parseFloat(document.getElementById('promo-rate').value) || 3) / 100;
-
-            // Step 1: Normalize input to basic pay as on March 2026 (End of FY 2025-26)
-            let basicAtMarch2026 = inputVal;
-
-            if (refType === 'current_2026') {
-                // If input is as-on-date in FY 2026-27 (e.g., Nov 2026), remove post-March 2026 increments
-                if (incCycle === 'july') {
-                    // July 2026 gave 3% increment
-                    basicAtMarch2026 = basicAtMarch2026 / 1.03;
-                }
-            } else if (refType === 'fy_2025_mid') {
-                // Input is Oct 2025. If increment was Jan, it hasn't happened yet for Jan 2026
-                if (incCycle === 'january') {
-                    basicAtMarch2026 = basicAtMarch2026 * 1.03;
-                }
-            } else if (refType === 'fy_2024_end') {
-                // Input is as on 31.03.2025. Step forward to March 2026
-                if (incCycle === 'july' || incCycle === 'january') {
-                    basicAtMarch2026 = basicAtMarch2026 * 1.03;
-                }
-                if (hasPromo && promoDate >= '2025-04' && promoDate <= '2026-03') {
-                    basicAtMarch2026 = basicAtMarch2026 * (1 + promoRate);
-                }
-            }
-
-            // Function to generate 12-month array for an FY from April (year) to March (year+1)
-            function getFYMonths(startYear) {
-                const months = [];
-                const monthNames = [
-                    { m: 4, name: 'अप्रैल (Apr)' },
-                    { m: 5, name: 'मई (May)' },
-                    { m: 6, name: 'जून (Jun)' },
-                    { m: 7, name: 'जुलाई (Jul)' },
-                    { m: 8, name: 'अगस्त (Aug)' },
-                    { m: 9, name: 'सितंबर (Sep)' },
-                    { m: 10, name: 'अक्टूबर (Oct)' },
-                    { m: 11, name: 'नवंबर (Nov)' },
-                    { m: 12, name: 'दिसंबर (Dec)' },
-                    { m: 1, name: 'जनवरी (Jan)' },
-                    { m: 2, name: 'फ़रवरी (Feb)' },
-                    { m: 3, name: 'मार्च (Mar)' }
-                ];
-
-                monthNames.forEach(item => {
-                    const yr = item.m >= 4 ? startYear : startYear + 1;
-                    const key = `${yr}-${String(item.m).padStart(2, '0')}`;
-                    months.push({
-                        key,
-                        monthName: `${item.name} ${yr}`,
-                        year: yr,
-                        monthNum: item.m
-                    });
-                });
-                return months;
-            }
-
-            // Helper to compute basic pay for any month key 'YYYY-MM' by rolling back from March 2026
-            function getBasicForMonth(key) {
-                let salary = basicAtMarch2026;
-
-                // Revert Jan 2026 increment if month is prior to Jan 2026
-                if (incCycle === 'january' && key < '2026-01') {
-                    salary = salary / 1.03;
-                }
-
-                // Revert July 2025 increment if month is prior to July 2025
-                if (incCycle === 'july' && key < '2025-07') {
-                    salary = salary / 1.03;
-                }
-
-                // Revert Jan 2025 increment if month is prior to Jan 2025
-                if (incCycle === 'january' && key < '2025-01') {
-                    salary = salary / 1.03;
-                }
-
-                // Revert July 2024 increment if month is prior to July 2024
-                if (incCycle === 'july' && key < '2024-07') {
-                    salary = salary / 1.03;
-                }
-
-                // Revert Promotion if month is prior to Promotion Date
-                if (hasPromo && key < promoDate) {
-                    salary = salary / (1 + promoRate);
-                }
-
-                return roundBasicPay(salary);
-            }
-
-            // Calculate FY 2024-25 (April 2024 to March 2025)
-            const monthsFY24 = getFYMonths(2024);
-            let totalBasic24 = 0;
-            const details24 = monthsFY24.map(m => {
-                const b = getBasicForMonth(m.key);
-                totalBasic24 += b;
-                let event = "नियमित (Normal)";
-                if (incCycle === 'july' && m.key === '2024-07') event = "3% Increment (1 Jul)";
-                if (incCycle === 'january' && m.key === '2025-01') event = "3% Increment (1 Jan)";
-                if (hasPromo && m.key === promoDate) event = `प्रमोशन (+${(promoRate * 100).toFixed(0)}%)`;
-                return { ...m, basic: b, event };
-            });
-
-            // Calculate FY 2025-26 (April 2025 to March 2026)
-            const monthsFY25 = getFYMonths(2025);
-            let totalBasic25 = 0;
-            const details25 = monthsFY25.map(m => {
-                const b = getBasicForMonth(m.key);
-                totalBasic25 += b;
-                let event = "नियमित (Normal)";
-                if (incCycle === 'july' && m.key === '2025-07') event = "3% Increment (1 Jul)";
-                if (incCycle === 'january' && m.key === '2026-01') event = "3% Increment (1 Jan)";
-                if (hasPromo && m.key === promoDate) event = `प्रमोशन (+${(promoRate * 100).toFixed(0)}%)`;
-                return { ...m, basic: b, event };
-            });
-
-            return {
-                fy24_25: {
-                    details: details24,
-                    totalAnnualBasic: totalBasic24,
-                    avgBasic: totalBasic24 / 12
-                },
-                fy25_26: {
-                    details: details25,
-                    totalAnnualBasic: totalBasic25,
-                    avgBasic: totalBasic25 / 12
-                }
-            };
-        }
-
-        // Print Combined Statement directly
-        function printCombinedSlip() {
-            switchTab('combined');
-            setTimeout(() => {
-                window.print();
-            }, 300);
-        }
-
-        // Core Calculation Engine
-        function calculatePLI() {
-            const category = document.getElementById('emp-category').value;
-            const months = parseInt(document.getElementById('service-months').value) || 12;
-            const isPortWorker = document.getElementById('is-port-worker').checked;
-            
-            // Check port worker ineligibility
-            const portBanner = document.getElementById('port-warning-banner');
-            if (isPortWorker && (category === 'dept_labour' || category === 'dps_labour')) {
-                portBanner.classList.remove('hidden');
-                renderDisqualified("Ineligible: Chennai & Vizag port labourers not covered under PLI.");
-                return;
-            } else {
-                portBanner.classList.add('hidden');
-            }
-
-            // Check FY 2025-26 advance eligibility rules
-            const advBanner = document.getElementById('advance-disqualify-banner');
-            const onRolls = document.getElementById('on-rolls-apr25').checked;
-            const retiredOrDied = document.getElementById('retired-died-flag').checked;
-            const deputation = document.getElementById('deputation-trainee-flag').checked;
-
-            if (currentTab === '2025-26') {
-                if (!onRolls) {
-                    advBanner.classList.remove('hidden');
-                    document.getElementById('advance-disqualify-msg').innerText = "Employee was not on rolls of the organization on 01.04.2025 or is no longer in service.";
-                    renderDisqualified("Not admissible: Must be on rolls on 01.04.2025 and still in service.");
-                    return;
-                }
-                if (retiredOrDied) {
-                    advBanner.classList.remove('hidden');
-                    document.getElementById('advance-disqualify-msg').innerText = "Executives / Staff / Labourers who retired, resigned, or died during 2025-26 shall not be paid PLI advance.";
-                    renderDisqualified("Ineligible: Retired/Resigned/Died during 2025-26.");
-                    return;
-                }
-                if (deputation) {
-                    advBanner.classList.remove('hidden');
-                    document.getElementById('advance-disqualify-msg').innerText = "Apprentices, trainees including Management Trainees and personnel on deputation/lien are not eligible.";
-                    renderDisqualified("Not admissible: Trainee/Apprentice/Deputation/Lien.");
-                    return;
-                }
-                advBanner.classList.add('hidden');
-            } else {
-                advBanner.classList.add('hidden');
-            }
-
-            // Perform calculations for both years
-            const financialYears = calculateFinancialYearsBasic();
-            const basicFY24 = financialYears.fy24_25;
-            const basicFY25 = financialYears.fy25_26;
-
-            // Populate Month-Wise Modal Table
-            const tbody = document.getElementById('monthwise-table-body');
-            tbody.innerHTML = '';
-            
-            // Render FY 2024-25 rows
-            const trHeader24 = document.createElement('tr');
-            trHeader24.className = "bg-slate-200 font-bold text-slate-800 text-[11px]";
-            trHeader24.innerHTML = `<td colspan="3" class="p-1.5 border">वित्तीय वर्ष FY 2024-25 (April 2024 – March 2025)</td>`;
-            tbody.appendChild(trHeader24);
-
-            basicFY24.details.forEach(row => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="p-2 border">${row.monthName}</td>
-                    <td class="p-2 border"><span class="bg-blue-50 text-blue-800 px-1.5 py-0.5 rounded text-[10px]">${row.event}</span></td>
-                    <td class="p-2 border text-right font-semibold">${formatINR(row.basic)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            // Render FY 2025-26 rows
-            const trHeader25 = document.createElement('tr');
-            trHeader25.className = "bg-slate-200 font-bold text-slate-800 text-[11px]";
-            trHeader25.innerHTML = `<td colspan="3" class="p-1.5 border">वित्तीय वर्ष FY 2025-26 (April 2025 – March 2026)</td>`;
-            tbody.appendChild(trHeader25);
-
-            basicFY25.details.forEach(row => {
-                const tr = document.createElement('tr');
-                tr.innerHTML = `
-                    <td class="p-2 border">${row.monthName}</td>
-                    <td class="p-2 border"><span class="bg-emerald-50 text-emerald-800 px-1.5 py-0.5 rounded text-[10px]">${row.event}</span></td>
-                    <td class="p-2 border text-right font-semibold">${formatINR(row.basic)}</td>
-                `;
-                tbody.appendChild(tr);
-            });
-
-            document.getElementById('monthwise-total-basic').innerText = formatINR(basicFY24.totalAnnualBasic);
-            document.getElementById('monthwise-total-pli').innerText = formatINR(basicFY24.totalAnnualBasic * 0.02);
-
-            let grossPLI24 = 0;
-            let grossPLI25 = 0;
-            let formulaDesc = "";
-            let categoryText = "";
-
-            if (category === 'cat1_4') {
-                categoryText = "Cat I & II Executives / Cat-III & IV Staff";
-                grossPLI24 = basicFY24.totalAnnualBasic * 0.02;
-                grossPLI25 = basicFY25.totalAnnualBasic * 0.02;
-                
-                document.getElementById('annual-basic-display').innerText = formatINR(basicFY24.totalAnnualBasic);
-
-                if (currentTab === '2024-25') {
-                    formulaDesc = `2% of FY 2024-25 Annual Basic (${formatINR(basicFY24.totalAnnualBasic)})`;
-                    document.getElementById('print-wage-base').innerText = `${formatINR(basicFY24.avgBasic)} avg/mo (Total: ${formatINR(basicFY24.totalAnnualBasic)})`;
-                } else {
-                    formulaDesc = `2% of FY 2025-26 Annual Basic (${formatINR(basicFY25.totalAnnualBasic)})`;
-                    document.getElementById('print-wage-base').innerText = `${formatINR(basicFY25.avgBasic)} avg/mo (Total: ${formatINR(basicFY25.totalAnnualBasic)})`;
-                }
-
-            } else if (category === 'dept_labour') {
-                categoryText = "Departmental Labourer";
-                const basicPlusIDA = parseFloat(document.getElementById('dept-basic-ida').value) || 0;
-                const cappedBase = Math.min(basicPlusIDA, 21000);
-                document.getElementById('dept-effective-base').innerText = formatINR(cappedBase);
-                grossPLI24 = 0.15 * cappedBase * 12;
-                grossPLI25 = 0.15 * cappedBase * 12;
-                formulaDesc = `15% of min(${formatINR(basicPlusIDA)}, ₹21,000) × 12 months`;
-                document.getElementById('print-wage-base').innerText = `${formatINR(basicPlusIDA)} Basic+IDA (Base: ${formatINR(cappedBase)})`;
-
-            } else if (category === 'dps_labour') {
-                categoryText = "Direct Payment System (DPS) Labourer";
-                const pieceRate = parseFloat(document.getElementById('dps-piecerate').value) || 0;
-                const irDays = parseFloat(document.getElementById('dps-ir-days').value) || 0;
-                const monthlyIR = irDays * 50; // ₹50/day
-                document.getElementById('dps-ir-amount').value = formatINR(monthlyIR);
-
-                const totalMonthlyWage = pieceRate + monthlyIR;
-                document.getElementById('dps-total-wage-display').innerText = formatINR(totalMonthlyWage);
-
-                const cappedBase = Math.min(totalMonthlyWage, 21000);
-                grossPLI24 = 0.15 * cappedBase * 12;
-                grossPLI25 = 0.15 * cappedBase * 12;
-                formulaDesc = `15% of min(Piece-rate + IR, ₹21,000) [Base: ${formatINR(cappedBase)}] × 12`;
-                document.getElementById('print-wage-base').innerText = `Piece-rate: ${formatINR(pieceRate)} + IR: ${formatINR(monthlyIR)}`;
-            }
-
-            // Pro-rata Service Factor
-            const proRataRatio = months / 12;
-            const proRataPLI24 = grossPLI24 * proRataRatio;
-            const proRataPLI25 = grossPLI25 * proRataRatio;
-            const proRataDesc = `${months} out of 12 completed calendar months (${(proRataRatio * 100).toFixed(1)}%)`;
-
-            // Leave Deductions for FY 2024-25
-            const nonCLLeaves = parseFloat(document.getElementById('leaves-taken').value) || 0;
-            const lwpDays = parseFloat(document.getElementById('lwp-days').value) || 0;
-            const excessNonCL = Math.max(0, nonCLLeaves - 60);
-            const totalExcessLeaveDays = excessNonCL + lwpDays;
-            
-            let leaveDeduction24 = 0;
-            let leaveDesc = "No deduction (Leaves ≤ 60 days, no LWP)";
-            if (totalExcessLeaveDays > 0) {
-                const dailyRate = proRataPLI24 / 365;
-                leaveDeduction24 = dailyRate * totalExcessLeaveDays;
-                leaveDesc = `${excessNonCL} days exceeding 60 non-CL + ${lwpDays} LWP days = ${totalExcessLeaveDays} deducted days`;
-            }
-
-            const postLeavePLI24 = Math.max(0, proRataPLI24 - leaveDeduction24);
-            const cappedPLI24 = Math.min(postLeavePLI24, 37800);
-
-            // Compute or retrieve assumed 2/3rd advance for FY 2024-25 (Circular WR-11-2025-04)
-            const isManualAdvance = document.getElementById('override-advance-toggle').checked;
-            let advancePaid24 = 0;
-
-            if (!isManualAdvance) {
-                // Circular WR-11-2025-04 rule: 2/3rd of eligible PLI, subject to max of ₹25,000 for labour/eligible base
-                const autoCalculatedAdvance = Math.min(Math.round(cappedPLI24 * (2 / 3)), 25000);
-                advancePaid24 = autoCalculatedAdvance;
-                document.getElementById('advance-paid').value = advancePaid24;
-            } else {
-                advancePaid24 = parseFloat(document.getElementById('advance-paid').value) || 0;
-            }
-
-            // FY 2025-26 Advance Calculation: 2/3rd of eligibility, max ₹25,000
-            let advancePayable25 = 0;
-            const isDisqualified25 = !onRolls || retiredOrDied || deputation;
-            if (!isDisqualified25) {
-                const twoThird25 = proRataPLI25 * (2/3);
-                advancePayable25 = Math.min(twoThird25, 25000);
-            }
-
-            const netBalance24 = cappedPLI24 - advancePaid24;
-
-            // Combined Net Disbursal
-            const combinedNetTotal = netBalance24 + advancePayable25;
-
-            // Update Combined Statement Section
-            document.getElementById('comb-sum-bal24').innerText = formatINR(netBalance24);
-            document.getElementById('comb-sum-adv25').innerText = formatINR(advancePayable25);
-            document.getElementById('comb-sum-total').innerText = formatINR(combinedNetTotal);
-
-            document.getElementById('comb-tbl-wage24').innerText = category === 'cat1_4' ? formatINR(basicFY24.totalAnnualBasic) : formatINR(Math.min(parseFloat(document.getElementById('dept-basic-ida').value) || 21000, 21000) * 12);
-            document.getElementById('comb-tbl-wage25').innerText = category === 'cat1_4' ? formatINR(basicFY25.totalAnnualBasic) : formatINR(Math.min(parseFloat(document.getElementById('dept-basic-ida').value) || 21000, 21000) * 12);
-            
-            document.getElementById('comb-tbl-elig24').innerText = formatINR(grossPLI24);
-            document.getElementById('comb-tbl-elig25').innerText = formatINR(grossPLI25);
-
-            document.getElementById('comb-tbl-prorata24').innerText = `${months}/12 Months (${formatINR(proRataPLI24)})`;
-            document.getElementById('comb-tbl-prorata25').innerText = `${months}/12 Months (${formatINR(proRataPLI25)})`;
-
-            document.getElementById('comb-tbl-leave24').innerText = "- " + formatINR(leaveDeduction24);
-            document.getElementById('comb-tbl-cap24').innerText = formatINR(cappedPLI24) + " (Cap ₹37,800)";
-            document.getElementById('comb-tbl-cap25').innerText = formatINR(advancePayable25) + " (Cap ₹25,000)";
-
-            document.getElementById('comb-tbl-advded24').innerText = "- " + formatINR(advancePaid24);
-            document.getElementById('comb-tbl-net24').innerText = formatINR(netBalance24);
-            document.getElementById('comb-tbl-net25').innerText = formatINR(advancePayable25);
-            document.getElementById('comb-tbl-grandtotal').innerText = formatINR(combinedNetTotal);
-
-            // Update Active Display Card based on Current Tab
-            let activeGross = grossPLI24;
-            let activeProRata = proRataPLI24;
-            let activeCapped = cappedPLI24;
-            let activeNet = netBalance24;
-
-            if (currentTab === '2025-26') {
-                activeGross = grossPLI25;
-                activeProRata = proRataPLI25;
-                activeCapped = advancePayable25;
-                activeNet = advancePayable25;
-            } else if (currentTab === 'combined') {
-                activeGross = grossPLI24 + grossPLI25;
-                activeProRata = proRataPLI24 + proRataPLI25;
-                activeCapped = cappedPLI24 + advancePayable25;
-                activeNet = combinedNetTotal;
-            }
-
-            const formulaElem = document.getElementById('formula-detail-text');
-            if (formulaElem) formulaElem.innerText = formulaDesc;
-            const grossElem = document.getElementById('gross-eligibility-display');
-            if (grossElem) grossElem.innerText = formatINR(activeGross);
-
-            const prorataElem = document.getElementById('prorata-detail-text');
-            if (prorataElem) prorataElem.innerText = proRataDesc;
-            const prorataValElem = document.getElementById('prorata-eligibility-display');
-            if (prorataValElem) prorataValElem.innerText = formatINR(activeProRata);
-
-            const leaveTag = document.getElementById('leave-days-tag');
-            if (leaveTag) leaveTag.innerText = totalExcessLeaveDays + " days";
-            const leaveText = document.getElementById('leave-deduction-text');
-            if (leaveText) leaveText.innerText = leaveDesc;
-            const leaveAmt = document.getElementById('leave-deduction-amount');
-            if (leaveAmt) leaveAmt.innerText = "- " + formatINR(leaveDeduction24);
-
-            const cappedElem = document.getElementById('capped-eligibility-display');
-            if (cappedElem) cappedElem.innerText = formatINR(activeCapped);
-            const advDedElem = document.getElementById('advance-deduction-display');
-            if (advDedElem) advDedElem.innerText = "- " + formatINR(advancePaid24);
-
-            // Final Result Status Formatting
-            const statusBadge = document.getElementById('status-badge');
-            const netDisplay = document.getElementById('net-amount-display');
-            const finalBalDisplay = document.getElementById('final-balance-display');
-
-            if (activeNet >= 0) {
-                if (netDisplay) {
-                    netDisplay.innerText = formatINR(activeNet);
-                    netDisplay.className = "text-3xl sm:text-4xl font-extrabold text-amber-300 tracking-tight";
-                }
-                if (finalBalDisplay) {
-                    finalBalDisplay.innerText = formatINR(activeNet);
-                    finalBalDisplay.className = "text-2xl font-black text-emerald-700 text-right";
-                }
-                
-                if (statusBadge) {
-                    if (currentTab === '2024-25') {
-                        statusBadge.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Final Balance to Release`;
-                        statusBadge.className = "mt-1 inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-emerald-500/20 text-emerald-300 border border-emerald-400/30 font-medium";
-                    } else if (currentTab === '2025-26') {
-                        statusBadge.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Advance Payable`;
-                        statusBadge.className = "mt-1 inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-blue-500/20 text-blue-300 border border-blue-400/30 font-medium";
-                    } else {
-                        statusBadge.innerHTML = `<i data-lucide="check-circle" class="w-3.5 h-3.5"></i> Combined Net Disbursal`;
-                        statusBadge.className = "mt-1 inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-amber-500/20 text-amber-300 border border-amber-400/30 font-medium";
-                    }
-                }
-            } else {
-                const recoveryAmount = Math.abs(activeNet);
-                if (netDisplay) {
-                    netDisplay.innerText = "- " + formatINR(recoveryAmount);
-                    netDisplay.className = "text-3xl sm:text-4xl font-extrabold text-red-300 tracking-tight";
-                }
-                if (finalBalDisplay) {
-                    finalBalDisplay.innerText = "Recover: " + formatINR(recoveryAmount);
-                    finalBalDisplay.className = "text-2xl font-black text-red-600 text-right";
-                }
-
-                if (statusBadge) {
-                    statusBadge.innerHTML = `<i data-lucide="alert-circle" class="w-3.5 h-3.5"></i> Excess Advance Recoverable`;
-                    statusBadge.className = "mt-1 inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/30 font-medium";
-                }
-            }
-
-            // Sync with Print Slip
-            document.getElementById('print-category-title').innerText = categoryText;
-            document.getElementById('print-service-months').innerText = `${months} Completed Months`;
-            document.getElementById('print-leave-deductions').innerText = `${totalExcessLeaveDays} Days`;
-
-            document.getElementById('print-item1-desc').innerText = `1. Gross Eligibility Formula (${formulaDesc})`;
-            document.getElementById('print-item1-val').innerText = formatINR(activeGross);
-
-            document.getElementById('print-item2-desc').innerText = `2. Pro-rata Service Factor (${months}/12 Months)`;
-            document.getElementById('print-item2-val').innerText = formatINR(activeProRata);
-
-            document.getElementById('print-item3-val').innerText = "- " + formatINR(leaveDeduction24);
-            document.getElementById('print-item4-val').innerText = formatINR(activeCapped);
-            document.getElementById('print-item5-val').innerText = "- " + formatINR(advancePaid24);
-            
-            if (currentTab === 'combined') {
-                document.getElementById('print-scheme-title').innerText = "COMBINED STATEMENT: FY 2024-25 Final + FY 2025-26 Advance (Circular WR-11-2026-07)";
-                document.getElementById('print-final-label').innerText = "TOTAL COMBINED NET DISBURSAL (BALANCE 24-25 + ADVANCE 25-26)";
-                document.getElementById('print-final-val').innerText = formatINR(combinedNetTotal);
-            } else if (currentTab === '2024-25') {
-                if (netBalance24 >= 0) {
-                    document.getElementById('print-final-label').innerText = "FINAL NET BALANCE PAYABLE (FY 2024-25)";
-                    document.getElementById('print-final-val').innerText = formatINR(netBalance24);
-                } else {
-                    document.getElementById('print-final-label').innerText = "EXCESS ADVANCE RECOVERABLE FROM EMPLOYEE";
-                    document.getElementById('print-final-val').innerText = "- " + formatINR(Math.abs(netBalance24));
-                }
-            } else {
-                document.getElementById('print-final-label').innerText = "TOTAL PLI ADVANCE PAYABLE (2025-26)";
-                document.getElementById('print-final-val').innerText = formatINR(advancePayable25);
-            }
-
-            lucide.createIcons();
-        }
-
-        // Handle Disqualified State
-        function renderDisqualified(reason) {
-            const netDisplay = document.getElementById('net-amount-display');
-            if (netDisplay) netDisplay.innerText = "₹0";
-            const grossElem = document.getElementById('gross-eligibility-display');
-            if (grossElem) grossElem.innerText = "₹0";
-            const proRataElem = document.getElementById('prorata-eligibility-display');
-            if (proRataElem) proRataElem.innerText = "₹0";
-            const cappedElem = document.getElementById('capped-eligibility-display');
-            if (cappedElem) cappedElem.innerText = "₹0";
-            const finalBal = document.getElementById('final-balance-display');
-            if (finalBal) finalBal.innerText = "₹0 (Ineligible)";
-            
-            const badge = document.getElementById('status-badge');
-            if (badge) {
-                badge.innerHTML = `<i data-lucide="x-circle" class="w-3.5 h-3.5"></i> ${reason}`;
-                badge.className = "mt-1 inline-flex items-center gap-1 text-xs px-2.5 py-0.5 rounded-full bg-red-500/20 text-red-200 border border-red-400/30 font-medium";
-            }
-            lucide.createIcons();
-        }
-
-        // Reset to initial clean state
-        function resetDefaults() {
-            document.getElementById('emp-category').value = 'cat1_4';
-            document.getElementById('basic-pay').value = '65000';
-            document.getElementById('dept-basic-ida').value = '28500';
-            document.getElementById('dps-piecerate').value = '18000';
-            document.getElementById('dps-ir-days').value = '26';
-            document.getElementById('service-months').value = '12';
-            document.getElementById('leaves-taken').value = '0';
-            document.getElementById('lwp-days').value = '0';
-            document.getElementById('override-advance-toggle').checked = false;
-            toggleAdvanceOverride();
-            document.getElementById('is-port-worker').checked = false;
-            document.getElementById('on-rolls-apr25').checked = true;
-            document.getElementById('retired-died-flag').checked = false;
-            document.getElementById('deputation-trainee-flag').checked = false;
-            
-            handleCategoryChange();
-            updateMonthsSlider(12);
-        }
-
-        // Modal Handlers
-        function openUndertakingModal() {
-            document.getElementById('undertaking-modal').classList.remove('hidden');
-        }
-
-        function closeUndertakingModal() {
-            document.getElementById('undertaking-modal').classList.add('hidden');
-        }
-
-        function printUndertaking() {
-            const printContents = document.getElementById('undertaking-content').innerHTML;
-            const originalContents = document.body.innerHTML;
-            document.body.innerHTML = `
-                <div style="padding: 40px; font-family: serif; max-width: 800px; margin: auto;">
-                    ${printContents}
-                </div>
-            `;
-            window.print();
-            document.body.innerHTML = originalContents;
-            location.reload(); // Re-bind dynamic state
-        }
-    </script>
+        const isConfirmingDel = window.appState.confirmingDeleteEntryId === e.id;
+        return `
+          <tr class="hover:bg-slate-50">
+            <td class="p-3 font-bold text-slate-900">
+              ${e.lotNumber}
+              ${e.challanPhotoUrl ? `<div><button type="button" onclick="openPhotoModal('${e.lotNumber}', '${e.challanPhotoUrl}')" class="text-[11px] text-blue-600 underline">Challan Photo</button></div>` : ""}
+            </td>
+            <td class="p-3">
+              <div class="font-medium">${e.riceMill}</div>
+              <div class="text-[11px] text-slate-500">${e.agency}</div>
+            </td>
+            <td class="p-3 whitespace-nowrap font-medium">${e.truckNumber || "-"}</td>
+            <td class="p-3 whitespace-nowrap">${e.dumpingDate || "-"}</td>
+            <td class="p-3 whitespace-nowrap font-medium">${e.stackNumber || "-"}</td>
+            <td class="p-3">
+              ${gunnyStr ? `${gunnyStr} <span class="font-bold">(${e.totalDumpedBags} Bags)</span>` : `<span class="text-slate-400">Challan: ${e.challanBags || 0} Bags</span>`}
+            </td>
+            <td class="p-3 font-semibold">${e.finalWeight !== undefined && e.finalWeight !== "" ? e.finalWeight + " Qtl" : "-"}</td>
+            <td class="p-3 whitespace-nowrap">${e.analysisDate || "-"}</td>
+            <td class="p-3 font-semibold">${e.moistureContent !== undefined && e.moistureContent !== "" ? e.moistureContent + "%" : "-"}</td>
+            <td class="p-3 whitespace-nowrap">${statusBadge}</td>
+            <td class="p-3 whitespace-nowrap space-x-2">
+              ${isConfirmingDel ? `
+                <button type="button" onclick="confirmDeleteEntry('${e.id}')" class="bg-red-600 text-white px-2 py-0.5 rounded text-[11px] font-semibold">Confirm Del</button>
+                <button type="button" onclick="cancelDeleteEntry()" class="bg-slate-200 text-slate-700 px-2 py-0.5 rounded text-[11px]">Cancel</button>
+              ` : `
+                <button type="button" onclick="openFullLotEditor('${e.id}')" class="bg-blue-50 text-blue-700 hover:bg-blue-100 px-2.5 py-1 rounded font-semibold">Edit</button>
+                <button type="button" onclick="requestDeleteEntry('${e.id}')" class="text-red-600 hover:underline font-medium">Delete</button>
+              `}
+            </td>
+          </tr>
+        `;
+      }).join("") : `<tr><td colspan="11" class="p-6 text-center text-slate-400">No records match your search.</td></tr>`;
+    };
+
+    window.openPhotoModal = function(lot, url) {
+      document.getElementById("modalPhotoTitle").textContent = `Challan Photo — ${lot}`;
+      document.getElementById("modalPhotoImg").src = url;
+      document.getElementById("photoModal").classList.remove("hidden");
+    };
+
+    // ==================== EXCEL & CSV EXPORT ====================
+    window.exportData = function(format) {
+      if (!window.appState.entries.length) {
+        showToast("No records available to export.", "warning");
+        return;
+      }
+      const rows = window.appState.entries.map(e => ({
+        "Lot No": e.lotNumber,
+        "Challan Bags": e.challanBags || 0,
+        "Agency": e.agency,
+        "Rice Mill": e.riceMill,
+        "Truck Number": e.truckNumber || "",
+        "Dumping Date": e.dumpingDate || "",
+        "Stack Number": e.stackNumber || "",
+        "Gunny Crop Breakdown": Object.entries(e.gunnyBreakdown || {}).map(([k, v]) => `${k}: ${v}`).join(" | "),
+        "Total Dumped Bags": e.totalDumpedBags || 0,
+        "Final Weight (Qtl)": e.finalWeight !== undefined && e.finalWeight !== "" ? e.finalWeight : "",
+        "Analysis Date": e.analysisDate || "",
+        "Moisture (%)": e.moistureContent !== undefined && e.moistureContent !== "" ? e.moistureContent : "",
+        "Result": e.qcResult || e.stage || ""
+      }));
+
+      const ws = XLSX.utils.json_to_sheet(rows);
+      const wb = XLSX.utils.book_new();
+      XLSX.utils.book_append_sheet(wb, ws, "Dumping_KMS_2026_27");
+      XLSX.writeFile(wb, `Dumping_Detail_KMS_2026_27.${format}`);
+    };
+
+    initApp();
+  </script>
 </body>
 </html>
