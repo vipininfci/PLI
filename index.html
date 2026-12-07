@@ -67,7 +67,7 @@
           <span id="countStage3" class="ml-0.5 bg-amber-100 text-amber-800 text-xs font-bold px-2 py-0.5 rounded-full">0</span>
         </button>
         <button type="button" onclick="switchTab('register')" id="tab-register" class="py-3 px-1 whitespace-nowrap flex items-center gap-1.5">
-          <i data-lucide="table" class="w-4 h-4"></i> Complete Register
+          <i data-lucide="table" class="w-4 h-4"></i> Complete Register &amp; Reports
         </button>
         <button type="button" onclick="switchTab('masters')" id="tab-masters" class="py-3 px-1 whitespace-nowrap flex items-center gap-1.5">
           <i data-lucide="settings-2" class="w-4 h-4"></i> Masters &amp; Rules
@@ -93,7 +93,7 @@
           <div>
             <span class="text-[11px] font-bold uppercase tracking-wider text-sky-700 bg-sky-50 border border-sky-200 px-2 py-0.5 rounded">Step 1 of 3</span>
             <h2 class="text-base font-bold text-slate-800 mt-1" id="stage1Heading">Challan Arrival Entry</h2>
-            <p class="text-xs text-slate-500">Record Lot No., Challan Bags, Agency, Rice Mill, Truck No., and Challan Photo before physical dumping.</p>
+            <p class="text-xs text-slate-500">Record Lot No., Challan Bags, Agency, Rice Mill, Truck No. (optional), and Challan Photo before physical dumping.</p>
           </div>
           <button type="button" onclick="resetStage1Form()" class="text-xs text-slate-500 hover:text-slate-800 underline">Clear Form</button>
         </div>
@@ -131,8 +131,8 @@
             </div>
 
             <div>
-              <label class="block text-xs font-semibold text-slate-700 mb-1">Truck Number </label>
-              <input type="text" id="truckNumber" placeholder="e.g. UP71 AT 4512" 
+              <label class="block text-xs font-semibold text-slate-700 mb-1">Truck Number</label>
+              <input type="text" id="truckNumber" placeholder="e.g. UP71 AT 4512 (Optional)"
                 class="w-full rounded-lg border-slate-300 border px-3 py-2 text-sm uppercase focus:ring-2 focus:ring-blue-500 focus:outline-none" />
             </div>
           </div>
@@ -306,10 +306,10 @@
       </div>
     </section>
 
-    <!-- ==================== COMPLETE REGISTER (WITH FULL 3-STAGE EDIT PANEL) ==================== -->
+    <!-- ==================== COMPLETE REGISTER, DATE REPORT & SUMMARIES ==================== -->
     <section id="view-register" class="hidden space-y-6">
 
-      <!-- Unified Full-Lot Edit Drawer (Opens when clicking Edit on any lot in Complete Register) -->
+      <!-- Unified Full-Lot Edit Drawer -->
       <div id="fullEditCard" class="hidden bg-white rounded-xl shadow-md border-2 border-blue-600 p-6">
         <div class="flex flex-wrap items-center justify-between gap-3 border-b border-slate-200 pb-3 mb-5">
           <div>
@@ -347,8 +347,8 @@
                 <select id="feRiceMill" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white"></select>
               </div>
               <div>
-                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Truck Number </label>
-                <input type="text" id="feTruckNumber" required class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs uppercase bg-white" />
+                <label class="block text-[11px] font-semibold text-slate-700 mb-1">Truck Number</label>
+                <input type="text" id="feTruckNumber" placeholder="Optional" class="w-full border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs uppercase bg-white" />
               </div>
             </div>
             <div class="flex flex-wrap items-center gap-4 pt-1">
@@ -454,15 +454,107 @@
         </form>
       </div>
 
+      <!-- Date-Range Report Filter Bar -->
+      <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5 space-y-4">
+        <div class="flex flex-wrap items-end justify-between gap-4">
+          <div>
+            <h2 class="text-base font-bold text-slate-800">Date-Range Report &amp; Summary Generator</h2>
+            <p class="text-xs text-slate-500">Filter records between two dates (by Dumping Date) to view Agency-wise and Rice Mill-wise totals or export.</p>
+          </div>
+
+          <div class="flex flex-wrap items-end gap-3">
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">From Date</label>
+              <input type="date" id="reportFromDate" onchange="renderTables()"
+                class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">To Date</label>
+              <input type="date" id="reportToDate" onchange="renderTables()"
+                class="border border-slate-300 rounded-lg px-2.5 py-1.5 text-xs bg-white focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <div>
+              <label class="block text-[11px] font-semibold text-slate-600 mb-1">Keyword Search</label>
+              <input type="text" id="registerSearch" oninput="renderTables()" placeholder="Lot, Mill, Agency, Stack..."
+                class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-48 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+            </div>
+            <button type="button" onclick="clearReportFilters()" class="bg-slate-100 hover:bg-slate-200 text-slate-700 text-xs font-semibold px-3 py-1.5 rounded-lg">
+              Reset Filters
+            </button>
+            <button type="button" onclick="exportData('xlsx')" class="bg-emerald-600 hover:bg-emerald-700 text-white text-xs font-semibold px-3.5 py-1.5 rounded-lg flex items-center gap-1.5">
+              <i data-lucide="file-spreadsheet" class="w-4 h-4"></i> Export Report (.xlsx)
+            </button>
+          </div>
+        </div>
+
+        <!-- Active Filter & Grand Totals Strip -->
+        <div class="bg-blue-50 border border-blue-200 rounded-lg px-4 py-2.5 flex flex-wrap items-center justify-between gap-3 text-xs">
+          <span id="reportPeriodLabel" class="font-semibold text-blue-950">Showing: All Dates</span>
+          <div class="flex flex-wrap gap-5 font-bold text-blue-900">
+            <span>Total Lots: <span id="grandTotalLots" class="text-blue-700">0</span></span>
+            <span>Challan Bags: <span id="grandTotalChallanBags" class="text-blue-700">0</span></span>
+            <span>Dumped Bags: <span id="grandTotalDumpedBags" class="text-blue-700">0</span></span>
+            <span>Final Weight: <span id="grandTotalWeight" class="text-emerald-700">0.00 Qtl</span></span>
+          </div>
+        </div>
+      </div>
+
+      <!-- Agency-wise & Rice Mill-wise Summary Tables -->
+      <div class="grid grid-cols-1 lg:grid-cols-2 gap-6">
+        <!-- Agency-wise Summary -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="building-2" class="w-4 h-4 text-emerald-600"></i> Agency-wise Summary
+            </h3>
+            <span class="text-[11px] text-slate-400">Filtered Period</span>
+          </div>
+          <div class="overflow-x-auto max-h-64 overflow-y-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Agency Name</th>
+                  <th class="p-2.5 text-right">Lots</th>
+                  <th class="p-2.5 text-right">Challan Bags</th>
+                  <th class="p-2.5 text-right">Dumped Bags</th>
+                  <th class="p-2.5 text-right">Final Weight (Qtl)</th>
+                </tr>
+              </thead>
+              <tbody id="agencySummaryBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+
+        <!-- Rice Mill-wise Summary -->
+        <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
+          <div class="flex items-center justify-between border-b border-slate-100 pb-3 mb-3">
+            <h3 class="text-sm font-bold text-slate-800 flex items-center gap-1.5">
+              <i data-lucide="factory" class="w-4 h-4 text-blue-600"></i> Rice Mill-wise Summary
+            </h3>
+            <span class="text-[11px] text-slate-400">Filtered Period</span>
+          </div>
+          <div class="overflow-x-auto max-h-64 overflow-y-auto">
+            <table class="w-full text-left border-collapse text-xs">
+              <thead>
+                <tr class="bg-slate-100 text-slate-700 border-b border-slate-200">
+                  <th class="p-2.5">Rice Mill Name</th>
+                  <th class="p-2.5 text-right">Lots</th>
+                  <th class="p-2.5 text-right">Challan Bags</th>
+                  <th class="p-2.5 text-right">Dumped Bags</th>
+                  <th class="p-2.5 text-right">Final Weight (Qtl)</th>
+                </tr>
+              </thead>
+              <tbody id="millSummaryBody" class="divide-y divide-slate-200"></tbody>
+            </table>
+          </div>
+        </div>
+      </div>
+
       <!-- Complete Register Table -->
       <div class="bg-white rounded-xl shadow-sm border border-slate-200 p-5">
-        <div class="flex flex-wrap items-center justify-between gap-3 mb-4">
-          <div>
-            <h2 class="text-base font-bold text-slate-800">Complete Dumping Register (KMS 2026-27)</h2>
-            <p class="text-xs text-slate-500">Click <b>Edit</b> on any lot to modify Stage 1 Challan, Stage 2 Dumping, or Stage 3 Weight &amp; QC details.</p>
-          </div>
-          <input type="text" id="registerSearch" oninput="renderTables()" placeholder="Search Lot, Mill, Agency, Truck, Stack..."
-            class="border border-slate-300 rounded-lg px-3 py-1.5 text-xs w-64 focus:ring-2 focus:ring-blue-500 focus:outline-none" />
+        <div class="mb-4">
+          <h2 class="text-base font-bold text-slate-800">Detailed Dumping Register (KMS 2026-27)</h2>
+          <p class="text-xs text-slate-500">Click <b>Edit</b> on any lot to modify Stage 1 Challan, Stage 2 Dumping, or Stage 3 Weight &amp; QC details.</p>
         </div>
         <div class="overflow-x-auto">
           <table class="w-full text-left border-collapse text-xs">
@@ -587,12 +679,12 @@
     // PASTE YOUR FIREBASE WEB APP CONFIG KEYS BELOW
     // =========================================================================
     const CUSTOM_FIREBASE_CONFIG = {
-      apiKey: "AIzaSyALg-OIy8sPgEgCFefP2Dg5EAanJHWUnA0",
-  authDomain: "dumpreg-9d111.firebaseapp.com",
-  projectId: "dumpreg-9d111",
-  storageBucket: "dumpreg-9d111.firebasestorage.app",
-  messagingSenderId: "28312496342",
-  appId: "1:28312496342:web:2e4360dddf471f7b740177"
+      apiKey: "PASTE_YOUR_API_KEY",
+      authDomain: "PASTE_YOUR_AUTH_DOMAIN",
+      projectId: "PASTE_YOUR_PROJECT_ID",
+      storageBucket: "PASTE_YOUR_STORAGE_BUCKET",
+      messagingSenderId: "PASTE_YOUR_MESSAGING_SENDER_ID",
+      appId: "PASTE_YOUR_APP_ID"
     };
 
     window.appState = {
@@ -1032,7 +1124,7 @@
       }
     };
 
-    // ==================== UNIFIED FULL-LOT EDITOR (ALL 3 STAGES IN COMPLETE REGISTER) ====================
+    // ==================== UNIFIED FULL-LOT EDITOR ====================
     window.openFullLotEditor = function(id) {
       const item = window.appState.entries.find(e => e.id === id);
       if (!item) return;
@@ -1041,7 +1133,6 @@
       document.getElementById("feDocId").value = item.id;
       document.getElementById("feLotTitle").textContent = item.lotNumber;
 
-      // Stage 1 fields
       document.getElementById("feLotNumber").value = item.lotNumber || "";
       document.getElementById("feChallanBags").value = item.challanBags || "";
       document.getElementById("feAgency").value = item.agency || "";
@@ -1059,7 +1150,6 @@
         document.getElementById("fePhotoPreviewWrap").classList.add("hidden");
       }
 
-      // Stage 2 fields
       document.getElementById("feDumpingDate").value = item.dumpingDate || "";
       document.getElementById("feStackNumber").value = item.stackNumber || "";
       const breakdown = item.gunnyBreakdown || {};
@@ -1068,7 +1158,6 @@
       });
       renderFullEditGunnyInputs(breakdown);
 
-      // Stage 3 fields
       document.getElementById("feFinalWeight").value = item.finalWeight !== undefined && item.finalWeight !== "" ? item.finalWeight : "";
       document.getElementById("feAnalysisDate").value = item.analysisDate || "";
       document.getElementById("feMoisture").value = item.moistureContent !== undefined && item.moistureContent !== "" ? item.moistureContent : "";
@@ -1159,19 +1248,16 @@
         const rawMoisture = document.getElementById("feMoisture").value.trim();
 
         const updates = {
-          // Stage 1
           lotNumber,
           challanBags: parseInt(document.getElementById("feChallanBags").value || "0", 10),
           agency: document.getElementById("feAgency").value,
           riceMill: document.getElementById("feRiceMill").value,
           truckNumber: document.getElementById("feTruckNumber").value.trim().toUpperCase(),
           challanPhotoUrl: photoUrl,
-          // Stage 2
           dumpingDate: document.getElementById("feDumpingDate").value,
           stackNumber: document.getElementById("feStackNumber").value.trim().toUpperCase(),
           gunnyBreakdown,
           totalDumpedBags,
-          // Stage 3
           finalWeight: rawFinalWt !== "" ? parseFloat(rawFinalWt) : "",
           analysisDate: document.getElementById("feAnalysisDate").value,
           moistureContent: rawMoisture !== "" ? parseFloat(rawMoisture) : "",
@@ -1325,6 +1411,50 @@
       await syncConfigToCloud("Rule deleted.");
     };
 
+    // ==================== DATE-RANGE REPORT & SUMMARY HELPERS ====================
+    window.clearReportFilters = function() {
+      document.getElementById("reportFromDate").value = "";
+      document.getElementById("reportToDate").value = "";
+      document.getElementById("registerSearch").value = "";
+      renderTables();
+    };
+
+    function getFilteredRegisterEntries() {
+      const search = (document.getElementById("registerSearch").value || "").toLowerCase();
+      const fromDate = document.getElementById("reportFromDate").value;
+      const toDate = document.getElementById("reportToDate").value;
+
+      return window.appState.entries.filter(e => {
+        const refDate = e.dumpingDate || (e.createdAt ? e.createdAt.split("T")[0] : "");
+        if (fromDate && (!refDate || refDate < fromDate)) return false;
+        if (toDate && (!refDate || refDate > toDate)) return false;
+
+        if (!search) return true;
+        return (
+          (e.lotNumber || "").toLowerCase().includes(search) ||
+          (e.riceMill || "").toLowerCase().includes(search) ||
+          (e.agency || "").toLowerCase().includes(search) ||
+          (e.truckNumber || "").toLowerCase().includes(search) ||
+          (e.stackNumber || "").toLowerCase().includes(search)
+        );
+      });
+    }
+
+    function buildGroupSummary(entries, groupKey) {
+      const map = {};
+      entries.forEach(e => {
+        const label = e[groupKey] || "Unspecified";
+        if (!map[label]) {
+          map[label] = { name: label, lots: 0, challanBags: 0, dumpedBags: 0, finalWeight: 0 };
+        }
+        map[label].lots += 1;
+        map[label].challanBags += Number(e.challanBags || 0);
+        map[label].dumpedBags += Number(e.totalDumpedBags || 0);
+        map[label].finalWeight += Number(e.finalWeight || 0);
+      });
+      return Object.values(map).sort((a, b) => b.finalWeight - a.finalWeight || b.dumpedBags - a.dumpedBags);
+    }
+
     // ==================== RENDER UI ====================
     function refreshAllUI() {
       renderDropdownsAndMasters();
@@ -1426,7 +1556,6 @@
     }
 
     window.renderTables = function() {
-      const search = (document.getElementById("registerSearch").value || "").toLowerCase();
       const todayStr = new Date().toISOString().split("T")[0];
 
       // Stage 2 Filter: Pending Dumping
@@ -1508,15 +1637,70 @@
         `;
       }).join("") : `<tr><td colspan="9" class="p-6 text-center text-slate-400">No lots awaiting Final Weight &amp; QC Analysis.</td></tr>`;
 
-      // Complete Register Table
-      const filtered = window.appState.entries.filter(e =>
-        (e.lotNumber || "").toLowerCase().includes(search) ||
-        (e.riceMill || "").toLowerCase().includes(search) ||
-        (e.agency || "").toLowerCase().includes(search) ||
-        (e.truckNumber || "").toLowerCase().includes(search) ||
-        (e.stackNumber || "").toLowerCase().includes(search)
-      );
+      // Complete Register + Date Range Report + Agency & Rice Mill Summaries
+      const filtered = getFilteredRegisterEntries();
+      const fromDate = document.getElementById("reportFromDate").value;
+      const toDate = document.getElementById("reportToDate").value;
 
+      let periodText = "Showing: All Dates";
+      if (fromDate && toDate) periodText = `Report Period: ${fromDate} to ${toDate}`;
+      else if (fromDate) periodText = `Report Period: From ${fromDate} onwards`;
+      else if (toDate) periodText = `Report Period: Up to ${toDate}`;
+      document.getElementById("reportPeriodLabel").textContent = periodText;
+
+      // Grand Totals
+      let totChallan = 0, totDumped = 0, totWt = 0;
+      filtered.forEach(e => {
+        totChallan += Number(e.challanBags || 0);
+        totDumped += Number(e.totalDumpedBags || 0);
+        totWt += Number(e.finalWeight || 0);
+      });
+      document.getElementById("grandTotalLots").textContent = filtered.length;
+      document.getElementById("grandTotalChallanBags").textContent = totChallan;
+      document.getElementById("grandTotalDumpedBags").textContent = totDumped;
+      document.getElementById("grandTotalWeight").textContent = `${totWt.toFixed(2)} Qtl`;
+
+      // Agency-wise Summary Table
+      const agencyRows = buildGroupSummary(filtered, "agency");
+      document.getElementById("agencySummaryBody").innerHTML = agencyRows.length ? agencyRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-2.5 text-right font-medium">${r.lots}</td>
+          <td class="p-2.5 text-right">${r.challanBags}</td>
+          <td class="p-2.5 text-right font-semibold text-blue-800">${r.dumpedBags}</td>
+          <td class="p-2.5 text-right font-bold text-emerald-700">${r.finalWeight.toFixed(2)}</td>
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+          <td class="p-2.5">Total</td>
+          <td class="p-2.5 text-right">${filtered.length}</td>
+          <td class="p-2.5 text-right">${totChallan}</td>
+          <td class="p-2.5 text-right text-blue-800">${totDumped}</td>
+          <td class="p-2.5 text-right text-emerald-700">${totWt.toFixed(2)}</td>
+        </tr>
+      ` : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No records in selected range.</td></tr>`;
+
+      // Rice Mill-wise Summary Table
+      const millRows = buildGroupSummary(filtered, "riceMill");
+      document.getElementById("millSummaryBody").innerHTML = millRows.length ? millRows.map(r => `
+        <tr class="hover:bg-slate-50">
+          <td class="p-2.5 font-semibold text-slate-800">${r.name}</td>
+          <td class="p-2.5 text-right font-medium">${r.lots}</td>
+          <td class="p-2.5 text-right">${r.challanBags}</td>
+          <td class="p-2.5 text-right font-semibold text-blue-800">${r.dumpedBags}</td>
+          <td class="p-2.5 text-right font-bold text-emerald-700">${r.finalWeight.toFixed(2)}</td>
+        </tr>
+      `).join("") + `
+        <tr class="bg-slate-100 font-bold text-slate-900 border-t-2 border-slate-300">
+          <td class="p-2.5">Total</td>
+          <td class="p-2.5 text-right">${filtered.length}</td>
+          <td class="p-2.5 text-right">${totChallan}</td>
+          <td class="p-2.5 text-right text-blue-800">${totDumped}</td>
+          <td class="p-2.5 text-right text-emerald-700">${totWt.toFixed(2)}</td>
+        </tr>
+      ` : `<tr><td colspan="5" class="p-4 text-center text-slate-400">No records in selected range.</td></tr>`;
+
+      // Detailed Register Rows
       document.getElementById("registerTableBody").innerHTML = filtered.length ? filtered.map(e => {
         const gunnyStr = Object.entries(e.gunnyBreakdown || {}).map(([k, v]) => `${k}: ${v}`).join(", ");
         const stage = e.stage || "Pending Dumping";
@@ -1560,7 +1744,7 @@
             </td>
           </tr>
         `;
-      }).join("") : `<tr><td colspan="11" class="p-6 text-center text-slate-400">No records match your search.</td></tr>`;
+      }).join("") : `<tr><td colspan="11" class="p-6 text-center text-slate-400">No records match the selected date range or search filter.</td></tr>`;
     };
 
     window.openPhotoModal = function(lot, url) {
@@ -1569,13 +1753,15 @@
       document.getElementById("photoModal").classList.remove("hidden");
     };
 
-    // ==================== EXCEL & CSV EXPORT ====================
+    // ==================== MULTI-SHEET EXCEL & CSV EXPORT (RESPECTS DATE FILTER) ====================
     window.exportData = function(format) {
-      if (!window.appState.entries.length) {
-        showToast("No records available to export.", "warning");
+      const targetEntries = getFilteredRegisterEntries();
+      if (!targetEntries.length) {
+        showToast("No records available in the current filter to export.", "warning");
         return;
       }
-      const rows = window.appState.entries.map(e => ({
+
+      const detailRows = targetEntries.map(e => ({
         "Lot No": e.lotNumber,
         "Challan Bags": e.challanBags || 0,
         "Agency": e.agency,
@@ -1591,10 +1777,33 @@
         "Result": e.qcResult || e.stage || ""
       }));
 
-      const ws = XLSX.utils.json_to_sheet(rows);
       const wb = XLSX.utils.book_new();
-      XLSX.utils.book_append_sheet(wb, ws, "Dumping_KMS_2026_27");
-      XLSX.writeFile(wb, `Dumping_Detail_KMS_2026_27.${format}`);
+      XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(detailRows), "Dumping_Register");
+
+      if (format === "xlsx") {
+        const agencySummary = buildGroupSummary(targetEntries, "agency").map(r => ({
+          "Agency Name": r.name,
+          "Total Lots": r.lots,
+          "Challan Bags": r.challanBags,
+          "Dumped Bags": r.dumpedBags,
+          "Final Weight (Qtl)": Number(r.finalWeight.toFixed(2))
+        }));
+        const millSummary = buildGroupSummary(targetEntries, "riceMill").map(r => ({
+          "Rice Mill Name": r.name,
+          "Total Lots": r.lots,
+          "Challan Bags": r.challanBags,
+          "Dumped Bags": r.dumpedBags,
+          "Final Weight (Qtl)": Number(r.finalWeight.toFixed(2))
+        }));
+
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(agencySummary), "Agency_Summary");
+        XLSX.utils.book_append_sheet(wb, XLSX.utils.json_to_sheet(millSummary), "Rice_Mill_Summary");
+      }
+
+      const fromDate = document.getElementById("reportFromDate").value;
+      const toDate = document.getElementById("reportToDate").value;
+      const suffix = (fromDate || toDate) ? `_${fromDate || "Start"}_to_${toDate || "End"}` : "";
+      XLSX.writeFile(wb, `Dumping_Report_KMS_2026_27${suffix}.${format}`);
     };
 
     initApp();
